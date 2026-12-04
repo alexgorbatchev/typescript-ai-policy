@@ -50,8 +50,8 @@ Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing cod
 
 - Always: automatically record only standing project instructions that apply to future tasks in the narrowest applicable `AGENTS.md`; update the relevant rule in place, and clarify unclear scope or unresolved conflicts before persisting
 - Never: record task history, progress, handoffs, or dated user amendments in `AGENTS.md`
-- Always: any time code is changed such that results from running that code are changed, a test file must be changed as well; 90% code coverage is required (scripts/ folder is excluded from this rule)
-- Always: run `just check` before committing changes
+- For executable behavior changes, add or update meaningful behavioral tests and apply the coverage scope and metrics in the `programming` skill.
+- Select checks by affected inputs under the `programming` skill. Run the aggregate `just check` when its full scope applies or an existing protected gate requires it.
 - Ask first: releases, publishing npm tags, breaking config/rule surface changes, or relaxing enforced policies
 - Never: publish or push release tags without explicit user request, or leave behind mutually incompatible rule configurations
 
