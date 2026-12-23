@@ -784,9 +784,15 @@ const indexFileContractRule = {
 	}
 };
 // src/oxlint/rules/no-type-imports-from-constants.ts
-function readImportBindingName(specifier) {
-	if (specifier.local?.type === "Identifier") return specifier.local.name;
-	return "this binding";
+function isTypeQueryRoot(identifier) {
+	let node = identifier;
+	while (node.parent?.type === "TSQualifiedName" && node.parent.left === node) node = node.parent;
+	return node.parent?.type === "TSTypeQuery" && node.parent.exprName === node;
+}
+function isExclusiveValueQueryImport(specifier, context) {
+	if (specifier.type !== "ImportSpecifier") return false;
+	const [variable] = context.sourceCode.getDeclaredVariables(specifier);
+	return variable !== void 0 && variable.defs.length === 1 && variable.defs[0]?.node === specifier && variable.references.length > 0 && variable.references.every((reference) => reference.resolved === variable && isTypeQueryRoot(reference.identifier));
 }
 function isTypeImportSpecifier(specifier, importDeclaration) {
 	return importDeclaration.importKind === "type" || specifier.type === "ImportSpecifier" && specifier.importKind === "type";
@@ -795,13 +801,13 @@ const noTypeImportsFromConstantsRule = {
 	meta: {
 		type: "problem",
 		docs: {
-			description: "Disallow type imports from modules whose filename is \"constants\"",
-			guidance: "Keep `constants.ts` value-only. Import types from their owning domain modules instead of routing type imports through `constants.ts`."
+			description: "Allow erased named imports from \"constants\" only for exclusive typeof value queries",
+			guidance: "Keep `constants.ts` value-only and import declared types from their owning type modules. Named `import type` bindings from constants are allowed when every resolved reference is a `typeof` value query; run TypeScript checking to verify the imported export is a value."
 		},
 		schema: [],
 		messages: {
-			unexpectedInlineTypeImport: "Do not reference \"{{ importPath }}\" through a type import. Move that exported type into a sibling \"types.ts\" module instead.",
-			unexpectedTypeImport: "Do not import type \"{{ name }}\" from \"{{ importPath }}\". Move that exported type into a sibling \"types.ts\" module instead."
+			unexpectedInlineTypeImport: "Use a named erased import for typeof queries of runtime constants. Import declared types from their owning types module.",
+			unexpectedTypeImport: "Import declared types from their owning types module. Use an erased named import from constants only when every reference is a typeof value query."
 		}
 	},
 	create(context) {
@@ -810,14 +816,10 @@ const noTypeImportsFromConstantsRule = {
 				const importPath = readLiteralStringValue(node.source);
 				if (!importPath || !hasBaseName(importPath, "constants")) return;
 				node.specifiers.forEach((specifier) => {
-					if (!isTypeImportSpecifier(specifier, node)) return;
+					if (!isTypeImportSpecifier(specifier, node) || isExclusiveValueQueryImport(specifier, context)) return;
 					context.report({
 						node: specifier,
-						messageId: "unexpectedTypeImport",
-						data: {
-							name: readImportBindingName(specifier),
-							importPath
-						}
+						messageId: "unexpectedTypeImport"
 					});
 				});
 			},
@@ -826,8 +828,7 @@ const noTypeImportsFromConstantsRule = {
 				if (!importPath || !hasBaseName(importPath, "constants")) return;
 				context.report({
 					node,
-					messageId: "unexpectedInlineTypeImport",
-					data: { importPath }
+					messageId: "unexpectedInlineTypeImport"
 				});
 			}
 		};
@@ -1512,7 +1513,6 @@ function readDeclarationRuntimeExportEntries$1(declaration) {
 	if (declaration.type !== "VariableDeclaration") return [];
 	return declaration.declarations.flatMap((declarator) => {
 		return readPatternIdentifierNames(declarator.id).map((name) => ({
-			declarationKind: declaration.kind,
 			declarator,
 			kind: declaration.kind === "const" ? "const-variable" : "variable-declaration",
 			name,
@@ -2248,24 +2248,15 @@ function readStatementRuntimeHookExportEntries(statement) {
 		if (statement.exportKind === "type" || statement.declaration.type === "TSTypeAliasDeclaration" || statement.declaration.type === "TSInterfaceDeclaration" || statement.declaration.type === "TSModuleDeclaration") return [];
 		return readDeclarationRuntimeHookExportEntries(statement.declaration);
 	}
-	return statement.specifiers.filter((specifier) => !isTypeOnlyExportSpecifier$2(specifier, statement)).map((specifier) => ({
-		exportedName: readExportedSpecifierName$2(specifier),
-		node: specifier
-	})).filter((entry) => entry.exportedName.startsWith("use"));
+	return statement.specifiers.filter((specifier) => !isTypeOnlyExportSpecifier$2(specifier, statement)).filter((specifier) => readExportedSpecifierName$2(specifier).startsWith("use")).map((specifier) => ({ node: specifier }));
 }
 function readDeclarationRuntimeHookExportEntries(declaration) {
 	if (declaration.type === "VariableDeclaration") return readVariableDeclarationRuntimeHookExportEntries(declaration);
-	return readDeclarationIdentifierNames(declaration).filter((name) => name.startsWith("use")).map((name) => ({
-		exportedName: name,
-		node: declaration
-	}));
+	return readDeclarationIdentifierNames(declaration).filter((name) => name.startsWith("use")).map(() => ({ node: declaration }));
 }
 function readVariableDeclarationRuntimeHookExportEntries(declaration) {
 	return declaration.declarations.flatMap((declarator) => {
-		return readPatternIdentifierNames(declarator.id).filter((name) => name.startsWith("use")).map((name) => ({
-			exportedName: name,
-			node: declarator
-		}));
+		return readPatternIdentifierNames(declarator.id).filter((name) => name.startsWith("use")).map(() => ({ node: declarator }));
 	});
 }
 function isCanonicalHookOwnershipFile(filename, filenameStyle) {

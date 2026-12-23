@@ -1,3 +1,7 @@
+type PublishedRuleGuidanceOutputOptions = {
+  json?: boolean;
+};
+declare function readPublishedRuleGuidanceOutput(options?: PublishedRuleGuidanceOutputOptions): string;
 type ApplySemanticFixesProgressEvent = {
   kind: "running-oxlint";
   targetDirectoryPath: string;
@@ -52,12 +56,9 @@ type RunCheckDependencies = {
   env: EnvironmentVariables;
   runCommand: CheckRunner;
 };
-type GuidanceOutputOptions = {
-  json?: boolean;
-};
 type TypescriptAiPolicyCliDependencies = {
   applySemanticFixes: (options: ApplySemanticFixesOptions) => Promise<ApplySemanticFixesResult>;
-  readPublishedRuleGuidanceOutput: (options?: GuidanceOutputOptions) => string;
+  readPublishedRuleGuidanceOutput: typeof readPublishedRuleGuidanceOutput;
   readSemanticFixRuntimePaths: () => {
     oxlintConfigPath: string;
     oxlintExecutablePath: string;

@@ -252,22 +252,33 @@ function readMovedFileTextEdits(sourceFilePath, destinationFilePath) {
 }
 // src/semantic-fixes/backends/tsc-lsp/TscLspClient.ts
 function isRecord$2(value) {
-	return typeof value === "object" && value !== null;
+	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isJsonRpcError(value) {
 	if (!isRecord$2(value)) return false;
-	return typeof value.code === "number" && typeof value.message === "string";
+	return typeof value.code === "number" && Number.isInteger(value.code) && typeof value.message === "string";
 }
-function isJsonRpcRequestMessage(value) {
+function readLspConfigurationResult(value) {
+	if (!isRecord$2(value) || !Array.isArray(value.items)) return;
+	const items = value.items;
+	if (!items.every((item) => isRecord$2(item) && (!Object.hasOwn(item, "scopeUri") || typeof item.scopeUri === "string") && (!Object.hasOwn(item, "section") || typeof item.section === "string"))) return;
+	return items.map(() => null);
+}
+function isJsonRpcIdentifier(value) {
+	return typeof value === "string" || value === null || typeof value === "number" && Number.isFinite(value);
+}
+function isJsonRpcRequestEnvelope(value) {
 	if (!isRecord$2(value)) return false;
 	return value.jsonrpc === "2.0" && typeof value.method === "string";
 }
 function isJsonRpcResponse(value) {
 	if (!isRecord$2(value)) return false;
 	if (value.jsonrpc !== "2.0") return false;
-	if (!(typeof value.id === "number" || typeof value.id === "string" || value.id === null)) return false;
-	if (Reflect.has(value, "error")) return isJsonRpcError(value.error);
-	return Reflect.has(value, "result");
+	if (!isJsonRpcIdentifier(value.id)) return false;
+	const hasError = Object.hasOwn(value, "error");
+	if (hasError === Object.hasOwn(value, "result")) return false;
+	if (hasError) return isJsonRpcError(value.error);
+	return true;
 }
 function readLspPosition(position) {
 	return {
@@ -317,7 +328,10 @@ var TscLspClient = class {
 		const initializeParams = {
 			capabilities: {
 				textDocument: { rename: { prepareSupport: true } },
-				workspace: { workspaceEdit: { documentChanges: false } }
+				workspace: {
+					configuration: true,
+					workspaceEdit: { documentChanges: false }
+				}
 			},
 			processId: process.pid,
 			rootUri,
@@ -369,17 +383,22 @@ var TscLspClient = class {
 		}
 	}
 	handleMessage(message) {
-		if (isJsonRpcResponse(message)) {
-			this.handleResponse(message);
+		if (!isRecord$2(message)) return;
+		if (Object.hasOwn(message, "method")) {
+			if (isJsonRpcRequestEnvelope(message)) this.handleServerRequest(message);
 			return;
 		}
-		if (isJsonRpcRequestMessage(message)) this.handleServerRequest(message);
+		this.handleResponse(message);
 	}
 	handleResponse(message) {
 		if (typeof message.id !== "number") return;
 		const pendingRequest = this.pendingRequests.get(message.id);
 		if (!pendingRequest) return;
 		this.pendingRequests.delete(message.id);
+		if (!isJsonRpcResponse(message)) {
+			pendingRequest.reject(/* @__PURE__ */ new Error("Invalid JSON-RPC response"));
+			return;
+		}
 		if ("error" in message) {
 			pendingRequest.reject(/* @__PURE__ */ new Error(`${message.error.message} (code=${String(message.error.code)})`));
 			return;
@@ -387,8 +406,47 @@ var TscLspClient = class {
 		pendingRequest.resolve(message.result ?? null);
 	}
 	handleServerRequest(message) {
-		if (message.id === void 0) return;
-		this.writeResponse(message.id, this.readServerRequestResult(message.method));
+		if (!Object.hasOwn(message, "id")) return;
+		if (!isJsonRpcIdentifier(message.id)) {
+			this.writeSerializedMessage({
+				error: {
+					code: -32600,
+					message: "Invalid Request"
+				},
+				id: null,
+				jsonrpc: "2.0"
+			});
+			return;
+		}
+		switch (message.method) {
+			case "client/registerCapability":
+				this.writeResponse(message.id, null);
+				return;
+			case "workspace/configuration": {
+				const result = readLspConfigurationResult(message.params);
+				if (!result) {
+					this.writeSerializedMessage({
+						error: {
+							code: -32602,
+							message: "Invalid params"
+						},
+						id: message.id,
+						jsonrpc: "2.0"
+					});
+					return;
+				}
+				this.writeResponse(message.id, result);
+				return;
+			}
+			default: this.writeSerializedMessage({
+				error: {
+					code: -32601,
+					message: "Method not found"
+				},
+				id: message.id,
+				jsonrpc: "2.0"
+			});
+		}
 	}
 	readContentLength(headerText) {
 		const headerLines = headerText.split("\r\n");
@@ -400,13 +458,6 @@ var TscLspClient = class {
 			return contentLength;
 		}
 		throw new Error(`Missing Content-Length header: ${headerText}`);
-	}
-	readServerRequestResult(method) {
-		switch (method) {
-			case "client/registerCapability": return null;
-			case "workspace/configuration": return [];
-			default: return null;
-		}
 	}
 	readStderrOutput() {
 		const stderrOutput = this.stderrChunks.join("").trim();
