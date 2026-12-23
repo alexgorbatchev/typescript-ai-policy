@@ -319,7 +319,7 @@ function readMovedFileTextEdits(sourceFilePath, destinationFilePath) {
 	});
 }
 //#endregion
-//#region src/semantic-fixes/backends/tsgo-lsp/TsgoLspClient.ts
+//#region src/semantic-fixes/backends/tsc-lsp/TscLspClient.ts
 function isRecord$2(value) {
 	return typeof value === "object" && value !== null;
 }
@@ -344,7 +344,7 @@ function readLspPosition(position) {
 		line: position.line
 	};
 }
-var TsgoLspClient = class {
+var TscLspClient = class {
 	options;
 	pendingRequests = /* @__PURE__ */ new Map();
 	process;
@@ -353,7 +353,7 @@ var TsgoLspClient = class {
 	requestId = 0;
 	constructor(options) {
 		this.options = options;
-		this.process = spawn(this.options.tsgoExecutablePath, ["--lsp", "--stdio"], {
+		this.process = spawn(this.options.tscExecutablePath, ["--lsp", "--stdio"], {
 			cwd: this.options.workspacePath,
 			stdio: [
 				"pipe",
@@ -362,9 +362,9 @@ var TsgoLspClient = class {
 			]
 		});
 		const stdoutStream = this.process.stdout;
-		if (!stdoutStream) throw new Error("tsgo LSP stdout is unavailable");
+		if (!stdoutStream) throw new Error("tsc LSP stdout is unavailable");
 		const stderrStream = this.process.stderr;
-		if (!stderrStream) throw new Error("tsgo LSP stderr is unavailable");
+		if (!stderrStream) throw new Error("tsc LSP stderr is unavailable");
 		stdoutStream.on("data", (chunk) => {
 			this.stdoutBuffer = Buffer.concat([this.stdoutBuffer, chunk]);
 			this.consumeOutputBuffer();
@@ -377,7 +377,7 @@ var TsgoLspClient = class {
 		});
 		this.process.on("close", (code, signal) => {
 			const stderrOutput = this.readStderrOutput();
-			const failureReason = `tsgo LSP exited before the request completed (code=${String(code)}, signal=${String(signal)})${stderrOutput}`;
+			const failureReason = `tsc LSP exited before the request completed (code=${String(code)}, signal=${String(signal)})${stderrOutput}`;
 			this.rejectPendingRequests(new Error(failureReason));
 		});
 	}
@@ -396,7 +396,7 @@ var TsgoLspClient = class {
 			}]
 		};
 		await this.sendRequest("initialize", initializeParams);
-		this.sendNotification("initialized");
+		this.sendNotification("initialized", {});
 	}
 	prepareRename(filePath, position) {
 		const params = {
@@ -530,14 +530,14 @@ var TsgoLspClient = class {
 	}
 	writeSerializedMessage(message) {
 		const stdinStream = this.process.stdin;
-		if (!stdinStream || stdinStream.destroyed) throw new Error(`Cannot write to tsgo LSP stdin${this.readStderrOutput()}`);
+		if (!stdinStream || stdinStream.destroyed) throw new Error(`Cannot write to tsc LSP stdin${this.readStderrOutput()}`);
 		const serializedMessage = JSON.stringify(message);
 		const contentLength = Buffer.byteLength(serializedMessage, "utf8");
 		stdinStream.write(`Content-Length: ${String(contentLength)}\r\n\r\n${serializedMessage}`);
 	}
 };
 //#endregion
-//#region src/semantic-fixes/backends/tsgo-lsp/createTsgoLspSemanticFixBackend.ts
+//#region src/semantic-fixes/backends/tsc-lsp/createTscLspSemanticFixBackend.ts
 function isRecord$1(value) {
 	return typeof value === "object" && value !== null;
 }
@@ -587,8 +587,8 @@ function readFailureReason(error) {
 async function readClient(clientCache, context, options) {
 	const cachedClient = clientCache.get(context.targetDirectoryPath);
 	if (cachedClient) return cachedClient;
-	const client = new TsgoLspClient({
-		tsgoExecutablePath: options.tsgoExecutablePath,
+	const client = new TscLspClient({
+		tscExecutablePath: options.tscExecutablePath,
 		workspacePath: context.targetDirectoryPath
 	});
 	await client.initialize();
@@ -610,7 +610,7 @@ function readPlan(operation, textEdits, fileMoves = []) {
 		textEdits
 	};
 }
-function createTsgoLspSemanticFixBackend(options) {
+function createTscLspSemanticFixBackend(options) {
 	const clientCache = /* @__PURE__ */ new Map();
 	return {
 		async createPlan(operation, context) {
@@ -636,9 +636,9 @@ function createTsgoLspSemanticFixBackend(options) {
 					}
 					if (renameResult === null) return {
 						kind: "skip",
-						reason: `tsgo returned no edits for ${operation.symbolName}`
+						reason: `tsc returned no edits for ${operation.symbolName}`
 					};
-					if (!isLspWorkspaceEdit(renameResult)) throw new Error(`Unexpected tsgo rename response: ${JSON.stringify(renameResult)}`);
+					if (!isLspWorkspaceEdit(renameResult)) throw new Error(`Unexpected tsc rename response: ${JSON.stringify(renameResult)}`);
 					return {
 						kind: "plan",
 						plan: readPlan(operation, readTextEdits(renameResult))
@@ -662,7 +662,7 @@ function createTsgoLspSemanticFixBackend(options) {
 			for (const client of clientCache.values()) await client.dispose();
 			clientCache.clear();
 		},
-		name: "tsgo-lsp+native"
+		name: "tsc-lsp+native"
 	};
 }
 //#endregion
@@ -950,7 +950,7 @@ async function applySemanticFixes(options) {
 		createNoIPrefixedTypeAliasesSemanticFixProvider(),
 		createTestFileLocationConventionSemanticFixProvider()
 	].map((semanticFixProvider) => [semanticFixProvider.ruleCode, semanticFixProvider]));
-	const semanticFixBackend = createTsgoLspSemanticFixBackend({ tsgoExecutablePath: options.tsgoExecutablePath });
+	const semanticFixBackend = createTscLspSemanticFixBackend({ tscExecutablePath: options.tscExecutablePath });
 	try {
 		reportProgress({
 			kind: "running-oxlint",
@@ -1054,11 +1054,16 @@ function readInstalledPackageRootPath(packageName, resolutionFailureMessage) {
 }
 function readSemanticFixRuntimePaths() {
 	const oxlintPackageRootPath = readInstalledPackageRootPath("oxlint", "Missing peer dependency \"oxlint\". Install oxlint in the consuming project so the semantic-fix CLI can run repository policy checks.");
-	const tsgoPackageRootPath = readInstalledPackageRootPath("@typescript/native-preview", "Missing peer dependency \"@typescript/native-preview\". Install @typescript/native-preview in the consuming project to use the semantic-fix CLI.");
+	let tscPackageRootPath;
+	try {
+		tscPackageRootPath = readInstalledPackageRootPath("@typescript/native", "");
+	} catch {
+		tscPackageRootPath = readInstalledPackageRootPath("typescript", "Missing peer dependency \"typescript\" or \"@typescript/native\". Install typescript 7+ (or use the @typescript/native alias) in the consuming project to use the semantic-fix CLI.");
+	}
 	return {
 		oxlintConfigPath: resolve(packageRootPath, "src/oxlint/oxlint.config.ts"),
 		oxlintExecutablePath: resolve(oxlintPackageRootPath, "bin/oxlint"),
-		tsgoExecutablePath: resolve(tsgoPackageRootPath, "bin/tsgo.js")
+		tscExecutablePath: resolve(tscPackageRootPath, "bin/tsc")
 	};
 }
 //#endregion
@@ -1172,7 +1177,7 @@ function createTypescriptAiPolicyCli(dependencies) {
 			oxlintConfigPath: runtimePaths.oxlintConfigPath,
 			oxlintExecutablePath: runtimePaths.oxlintExecutablePath,
 			targetDirectoryPath: arguments_.targetDirectoryPath,
-			tsgoExecutablePath: runtimePaths.tsgoExecutablePath
+			tscExecutablePath: runtimePaths.tscExecutablePath
 		});
 		writeStdoutLine(dependencies, `backend: ${result.backendName}`);
 		writeStdoutLine(dependencies, `planned fixes: ${String(result.plannedFixCount)}`);

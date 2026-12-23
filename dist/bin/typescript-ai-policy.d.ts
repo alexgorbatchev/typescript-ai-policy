@@ -33,7 +33,7 @@ type ApplySemanticFixesOptions = {
   oxlintConfigPath: string;
   oxlintExecutablePath: string;
   targetDirectoryPath: string;
-  tsgoExecutablePath: string;
+  tscExecutablePath: string;
 };
 type SkippedDiagnostic = {
   filePath: string;
@@ -64,7 +64,7 @@ type TypescriptAiPolicyCliDependencies = {
   readSemanticFixRuntimePaths: () => {
     oxlintConfigPath: string;
     oxlintExecutablePath: string;
-    tsgoExecutablePath: string;
+    tscExecutablePath: string;
   };
   runCheck: () => Promise<void>;
   writeStderr: (text: string) => void;

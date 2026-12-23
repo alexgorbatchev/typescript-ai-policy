@@ -1,7 +1,10 @@
 import { OxlintConfig } from "oxlint";
-
-//#region src/oxlint/FilenameStyle.d.ts
-declare const FilenameStyle: any;
+//#region src/oxlint/filenameStyle.d.ts
+declare const FilenameStyle: {
+  readonly PascalCase: 0;
+  readonly DashCase: 1;
+};
+type FilenameStyle = (typeof FilenameStyle)[keyof typeof FilenameStyle];
 //#endregion
 //#region src/oxlint/createOxlintConfig.d.ts
 type OxlintConfigCallback = () => OxlintConfig;

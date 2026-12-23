@@ -1,4 +1,4 @@
-import { $ as readDeclarationIdentifierNames, A as isExemptSupportBasename, B as isInTestsDirectory, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixturesFile, G as isPascalCase, H as isNestedClassNode, I as isInComponentOwnershipDirectory, J as isTestFile, K as isStoryOrTestTsxFile, L as isInFixturesArea, M as isFixtureConstName, N as isFixtureConsumerFile, O as isAstNode, P as isFixtureLikeName, Q as readChildNodes, R as isInStoriesDirectory, S as getFilenameWithoutExtension, T as hasBaseName, U as isNestedFunctionNode, V as isIntrinsicElementName, W as isNullLiteral, X as isTestsDirectoryPath, Y as isTestIdAttributeName, Z as isTypeDeclaration, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, a as readComponentFilePattern, at as readPackageRelativePath, b as getComponentNameFromAncestors, c as readFilenameStyle, ct as readPathFromStoriesDirectory, d as readHookExportPattern, dt as readProgramReportNode, et as readDefaultExportName, f as readHookFilePattern, ft as readRootPathBeforeDirectory, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, i as isHookOwnershipFileStem, it as readNearestPackageName, j as isFactoryFunctionName, k as isDirectChildOfAnyDirectory, lt as readPathFromTestsDirectory, mt as unwrapTypeScriptExpression, n as filenameStyleRuleSchema, nt as readLiteralStringValue, o as readExpectedComponentNameFromFileStem, ot as readPathFromDirectory, pt as unwrapExpression, q as isStrictAreaAllowedSupportFile, rt as readMultipartComponentRootName, s as readExpectedHookNameFromFileStem, st as readPathFromFirstMatchingDirectory, tt as readJsxAttributeName, ut as readPatternIdentifierNames, v as findDescendantFilePath, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInStoriesSubtree } from "./filenameStyle.js";
+import { $ as readDeclarationIdentifierNames, A as isExemptSupportBasename, B as isInTestsDirectory, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixturesFile, G as isPascalCase, H as isNestedClassNode, I as isInComponentOwnershipDirectory, J as isTestFile, K as isStoryOrTestTsxFile, L as isInFixturesArea, M as isFixtureConstName, N as isFixtureConsumerFile, O as isAstNode, P as isFixtureLikeName, Q as readChildNodes, R as isInStoriesDirectory, S as getFilenameWithoutExtension, T as hasBaseName, U as isNestedFunctionNode, V as isIntrinsicElementName, W as isNullLiteral, X as isTestsDirectoryPath, Y as isTestIdAttributeName, Z as isTypeDeclaration, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, a as isHookOwnershipFileStem, at as readPackageRelativePath, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readPathFromStoriesDirectory, dt as readProgramReportNode, et as readDefaultExportName, f as readHookExportPattern, ft as readRootPathBeforeDirectory, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, it as readNearestPackageName, j as isFactoryFunctionName, k as isDirectChildOfAnyDirectory, l as readFilenameStyle, lt as readPathFromTestsDirectory, mt as unwrapTypeScriptExpression, nt as readLiteralStringValue, o as readComponentFilePattern, ot as readPathFromDirectory, p as readHookFilePattern, pt as unwrapExpression, q as isStrictAreaAllowedSupportFile, r as filenameStyleRuleSchema, rt as readMultipartComponentRootName, s as readExpectedComponentNameFromFileStem, st as readPathFromFirstMatchingDirectory, tt as readJsxAttributeName, ut as readPatternIdentifierNames, v as findDescendantFilePath, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInStoriesSubtree } from "./filenameStyle.js";
 import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -372,12 +372,12 @@ function summarizeNode(node) {
 }
 //#endregion
 //#region src/oxlint/rules/no-non-running-tests.ts
-const TEST_FUNCTION_NAMES = new Set([
+const TEST_FUNCTION_NAMES = /* @__PURE__ */ new Set([
 	"describe",
 	"it",
 	"test"
 ]);
-const BLOCKED_TEST_MODIFIERS = new Set([
+const BLOCKED_TEST_MODIFIERS = /* @__PURE__ */ new Set([
 	"if",
 	"skipIf",
 	"todo",
@@ -1761,7 +1761,7 @@ const componentStoryFileConventionRule = {
 //#endregion
 //#region src/oxlint/rules/stories-directory-file-convention.ts
 const ALLOWED_ROOT_STORY_FILES_PATTERN = /^[^/]+\.stories\.tsx$/u;
-const ALLOWED_SUPPORT_FILES$1 = new Set([
+const ALLOWED_SUPPORT_FILES$1 = /* @__PURE__ */ new Set([
 	"fixtures.ts",
 	"fixtures.tsx",
 	"helpers.ts",
@@ -2088,12 +2088,19 @@ function readRequiresStoryPlay(storyExpression, metaTagDirectives) {
 		return true;
 	}, true);
 }
-function hasPlayProperty(expression) {
+function readPlayProperty(expression) {
 	const storyObjectExpression = readStoryObjectExpression(expression);
-	if (!storyObjectExpression) return false;
-	return storyObjectExpression.properties.some((property) => {
+	if (!storyObjectExpression) return null;
+	const matchingProperty = storyObjectExpression.properties.find((property) => {
 		return property.type === "Property" && readPropertyName(property) === "play";
 	});
+	return matchingProperty?.type === "Property" ? matchingProperty : null;
+}
+function isEmptyPlayFunction(expression) {
+	const unwrappedExpression = unwrapTypeScriptExpression(expression);
+	if (unwrappedExpression.type !== "ArrowFunctionExpression" && unwrappedExpression.type !== "FunctionExpression") return false;
+	if (unwrappedExpression.body.type === "BlockStatement") return unwrappedExpression.body.body.length === 0;
+	return false;
 }
 function isStoryDeclarator(declarator) {
 	return declarator.id.type === "Identifier" && declarator.init !== null;
@@ -2167,8 +2174,9 @@ const storyExportContractRule = {
 			unexportedStoryBinding: "Export this story binding. Story objects in story files must be part of the public Storybook surface.",
 			missingStoryTypeAnnotation: "Annotate this story binding as `: Story`. Do not rely on inference for story objects.",
 			unexpectedStoryTypeAssertion: "Replace this story assertion with a const type annotation. Keep story types on the binding, not on the object expression.",
-			missingStoryPlay: "Add a `play` property to this story object. Only stories excluded from Storybook test runs with `\"!test\"` may omit it.",
-			invalidSingleStoryExportShape: "Use the single-story export shape for single-story files. Export one `Default` binding and re-export it as the sibling component name.",
+			emptyStoryPlay: "Provide a non-empty `play` function with story assertions.",
+			missingStoryPlay: "Add a `play` function to this story object.",
+			invalidSingleStoryExportShape: "Declare `const Default: Story = { ... };` locally and re-export it using `export { Default as {{componentName}} };`.",
 			invalidMultiStoryExportShape: "Export multiple stories directly from their declarations. Do not re-export local story bindings through an export list."
 		}
 	},
@@ -2201,10 +2209,17 @@ const storyExportContractRule = {
 					node: storyEntry.declarator.id,
 					messageId: "missingStoryTypeAnnotation"
 				});
-				if (readRequiresStoryPlay(storyEntry.declarator.init, metaTagDirectives) && !hasPlayProperty(storyEntry.declarator.init)) context.report({
-					node: readStoryObjectExpression(storyEntry.declarator.init) ?? storyEntry.declarator,
-					messageId: "missingStoryPlay"
-				});
+				const playProperty = readPlayProperty(storyEntry.declarator.init);
+				if (readRequiresStoryPlay(storyEntry.declarator.init, metaTagDirectives)) {
+					if (!playProperty) context.report({
+						node: readStoryObjectExpression(storyEntry.declarator.init) ?? storyEntry.declarator,
+						messageId: "missingStoryPlay"
+					});
+					else if (isExpressionPropertyValue(playProperty.value) && isEmptyPlayFunction(playProperty.value)) context.report({
+						node: playProperty.value,
+						messageId: "emptyStoryPlay"
+					});
+				}
 			});
 			const exportedStoryEntries = storyEntries.filter((storyEntry) => storyEntry.exports.length > 0);
 			if (exportedStoryEntries.length === 0) {
@@ -2239,8 +2254,8 @@ const storyExportContractRule = {
 };
 //#endregion
 //#region src/oxlint/rules/hook-export-location-convention.ts
-const HOOK_DIRECTORY_NAMES = new Set(["hooks"]);
-const ALLOWED_HOOK_EXTENSIONS = new Set([".ts", ".tsx"]);
+const HOOK_DIRECTORY_NAMES = /* @__PURE__ */ new Set(["hooks"]);
+const ALLOWED_HOOK_EXTENSIONS = /* @__PURE__ */ new Set([".ts", ".tsx"]);
 function readExportedSpecifierName$2(specifier) {
 	if (specifier.exported.type === "Identifier") return specifier.exported.name;
 	return String(specifier.exported.value);
@@ -2598,13 +2613,13 @@ const hookTestFileConventionRule = {
 };
 //#endregion
 //#region src/oxlint/rules/test-file-location-convention.ts
-const TEST_FRAMEWORK_MODULES = new Set([
+const TEST_FRAMEWORK_MODULES = /* @__PURE__ */ new Set([
 	"@jest/globals",
 	"bun:test",
 	"node:test",
 	"vitest"
 ]);
-const TEST_IMPORT_NAMES = new Set([
+const TEST_IMPORT_NAMES = /* @__PURE__ */ new Set([
 	"describe",
 	"it",
 	"test"
@@ -2668,7 +2683,7 @@ const testFileLocationConventionRule = {
 //#endregion
 //#region src/oxlint/rules/tests-directory-file-convention.ts
 const ALLOWED_ROOT_TEST_FILES_PATTERN = /^[^/]+\.test\.tsx?$/u;
-const ALLOWED_SUPPORT_FILES = new Set([
+const ALLOWED_SUPPORT_FILES = /* @__PURE__ */ new Set([
 	"fixtures.ts",
 	"fixtures.tsx",
 	"helpers.ts",
@@ -3276,48 +3291,29 @@ const noClassNameStylePropsOutsideComponentGlobsRuleModule = {
 		schema: [],
 		messages: {
 			noClassNameOrStylePropOutsideComponentDirectory: "Move styling into a component ownership file. Expose necessary variants instead of passing styling props here.",
-			noClassNameOrStylePropOnCustomComponent: "Use layout components or variant props instead of passing className or style.",
-			noStyledWrapperOfCustomComponent: "Use explicit variant props or layouts instead of wrapping custom components in styled elements."
+			noClassNameOrStylePropOnCustomComponent: "Use layout components or variant props instead of passing className or style."
 		}
 	},
 	create(context) {
-		return {
-			JSXElement(node) {
-				if (isStoryOrTestTsxFile(context.filename)) return;
-				if (!isIntrinsicElementName(node.openingElement.name)) return;
-				const stylingAttribute = node.openingElement.attributes.find((attr) => attr.type === "JSXAttribute" && attr.name.type === "JSXIdentifier" && (attr.name.name === "className" || attr.name.name === "style"));
-				if (!stylingAttribute) return;
-				const activeChildren = node.children.filter((child) => {
-					if (child.type === "JSXText") return child.value.trim() !== "";
-					return true;
-				});
-				if (activeChildren.length !== 1) return;
-				const singleChild = activeChildren[0];
-				if (singleChild && singleChild.type === "JSXElement" && !isIntrinsicElementName(singleChild.openingElement.name)) context.report({
-					node: stylingAttribute.name,
-					messageId: "noStyledWrapperOfCustomComponent"
-				});
-			},
-			JSXAttribute(node) {
-				if (node.name.type !== "JSXIdentifier") return;
-				if (node.name.name !== "className" && node.name.name !== "style") return;
-				const openingElement = node.parent;
-				if (!openingElement || openingElement.type !== "JSXOpeningElement") return;
-				if (!isIntrinsicElementName(openingElement.name)) {
-					context.report({
-						node: node.name,
-						messageId: "noClassNameOrStylePropOnCustomComponent"
-					});
-					return;
-				}
-				if (isStoryOrTestTsxFile(context.filename)) return;
-				if (isInComponentOwnershipDirectory(context.filename)) return;
+		return { JSXAttribute(node) {
+			if (node.name.type !== "JSXIdentifier") return;
+			if (node.name.name !== "className" && node.name.name !== "style") return;
+			const openingElement = node.parent;
+			if (!openingElement || openingElement.type !== "JSXOpeningElement") return;
+			if (!isIntrinsicElementName(openingElement.name)) {
 				context.report({
 					node: node.name,
-					messageId: "noClassNameOrStylePropOutsideComponentDirectory"
+					messageId: "noClassNameOrStylePropOnCustomComponent"
 				});
+				return;
 			}
-		};
+			if (isStoryOrTestTsxFile(context.filename)) return;
+			if (isInComponentOwnershipDirectory(context.filename)) return;
+			context.report({
+				node: node.name,
+				messageId: "noClassNameOrStylePropOutsideComponentDirectory"
+			});
+		} };
 	}
 };
 //#endregion
@@ -3346,7 +3342,27 @@ const noIntrinsicElementsOutsideComponentGlobsRuleModule = {
 };
 //#endregion
 //#region src/oxlint/rules/no-arbitrary-child-selectors.ts
-const ARBITRARY_CHILD_SELECTOR_REGEX = /\[&[^\s]*[_>~+]/;
+const ARBITRARY_CUSTOM_COMPONENT_SELECTOR_REGEX = /\[&[^\s]*[A-Z][A-Za-z0-9]*/;
+const ARBITRARY_CHILD_SELECTOR_REGEX = /\[&[^\s]*[_>~+*]/;
+const CSS_VARIABLE_OVERRIDE_REGEX = /\[--[a-zA-Z0-9_-]+:/;
+function hasArbitraryChildSelectorRegex(node, regex) {
+	if (node.type === "Literal" && typeof node.value === "string") return regex.test(node.value);
+	if (node.type === "TemplateElement") {
+		const value = node.value.cooked ?? node.value.raw;
+		return regex.test(value);
+	}
+	for (const child of readChildNodes(node)) if (hasArbitraryChildSelectorRegex(child, regex)) return true;
+	return false;
+}
+function hasCssVariableStyleProperty(node) {
+	if (node.type !== "JSXExpressionContainer" || node.expression.type !== "ObjectExpression") return false;
+	return node.expression.properties.some((prop) => {
+		if (prop.type !== "Property") return false;
+		if (prop.key.type === "Identifier" && prop.key.name.startsWith("--")) return true;
+		if (prop.key.type === "Literal" && typeof prop.key.value === "string" && prop.key.value.startsWith("--")) return true;
+		return false;
+	});
+}
 function findClassJSXAttribute(node) {
 	let current = node.parent;
 	while (current) {
@@ -3412,16 +3428,19 @@ const plugin = new Proxy({
 			meta: {
 				type: "problem",
 				docs: {
-					description: "Ban arbitrary child and sibling selectors in className and class attributes, and in string constants",
-					guidance: "Do not use arbitrary child or sibling selectors to style nested descendants or siblings from the outside. Add proper variant props or sub-component slots to the target component instead."
+					description: "Ban arbitrary child and sibling selectors targeting custom components",
+					guidance: "Do not use arbitrary child or sibling selectors to target custom components (such as targeting custom elements or nesting tags when wrapping a custom component). Add proper variant props or sub-component slots to the target component instead."
 				},
 				schema: [],
-				messages: { noArbitraryChildSelector: "Use explicit variant props or visual primitives on components instead of arbitrary selectors." }
+				messages: {
+					noArbitraryChildSelector: "Use explicit variant props or visual primitives on custom components instead of targeting them with arbitrary selectors.",
+					noArbitraryChildSelectorOnCustomComponent: "Use explicit variant props on the custom component instead of targeting its nested descendants or overriding its custom properties from the outside."
+				}
 			},
 			create(context) {
 				const reportedAttributes = /* @__PURE__ */ new Set();
 				function checkNode(node, value) {
-					if (ARBITRARY_CHILD_SELECTOR_REGEX.test(value)) {
+					if (ARBITRARY_CUSTOM_COMPONENT_SELECTOR_REGEX.test(value)) {
 						const classAttribute = findClassJSXAttribute(node);
 						if (classAttribute) {
 							if (!reportedAttributes.has(classAttribute)) {
@@ -3438,6 +3457,19 @@ const plugin = new Proxy({
 					}
 				}
 				return {
+					JSXElement(node) {
+						if (!isIntrinsicElementName(node.openingElement.name)) return;
+						if (!node.children.some((child) => child.type === "JSXElement" && !isIntrinsicElementName(child.openingElement.name))) return;
+						const stylingAttribute = node.openingElement.attributes.find((attr) => attr.type === "JSXAttribute" && attr.name.type === "JSXIdentifier" && (attr.name.name === "className" || attr.name.name === "class" || attr.name.name === "style"));
+						if (!stylingAttribute || !stylingAttribute.value) return;
+						let isViolation = false;
+						if (stylingAttribute.name.name === "style") isViolation = hasCssVariableStyleProperty(stylingAttribute.value);
+						else isViolation = hasArbitraryChildSelectorRegex(stylingAttribute.value, ARBITRARY_CHILD_SELECTOR_REGEX) || hasArbitraryChildSelectorRegex(stylingAttribute.value, CSS_VARIABLE_OVERRIDE_REGEX);
+						if (isViolation) context.report({
+							node: stylingAttribute.name,
+							messageId: "noArbitraryChildSelectorOnCustomComponent"
+						});
+					},
 					Literal(node) {
 						if (typeof node.value === "string") checkNode(node, node.value);
 					},

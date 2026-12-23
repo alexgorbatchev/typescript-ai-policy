@@ -1,4 +1,4 @@
-import { h as COMPONENT_OWNERSHIP_DIRECTORY_GLOBS, l as readFilenameStyleLabel, m as FilenameStyle, p as readHookOwnershipFileGlobs, r as isFilenameStyle, t as DEFAULT_FILENAME_STYLE, u as readFilenameStyleLabels } from "./filenameStyle.js";
+import { d as readFilenameStyleLabels, h as COMPONENT_OWNERSHIP_DIRECTORY_GLOBS, i as isFilenameStyle, m as readHookOwnershipFileGlobs, n as FilenameStyle, t as DEFAULT_FILENAME_STYLE, u as readFilenameStyleLabel } from "./filenameStyle.js";
 import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { t as mergeConfig } from "./mergeConfig.js";
 import { fileURLToPath } from "node:url";
