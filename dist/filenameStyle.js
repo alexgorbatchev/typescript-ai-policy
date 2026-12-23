@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, posix, relative, resolve } from "node:path";
 // src/oxlint/rules/helpers.ts
 const NON_OWNERSHIP_SUPPORT_BASENAMES = /* @__PURE__ */ new Set([
 	"index",
@@ -221,6 +221,30 @@ function isFixturesFile(filename) {
 function isInFixturesArea(filename) {
 	const relativePath = readPathFromFixtureSupportDirectory(filename);
 	return relativePath !== null && /(^|\/)fixtures(?:\/|\.tsx?$)/u.test(relativePath);
+}
+function isFixturesBarrelFile(filename) {
+	const relativePath = readPathFromFixtureSupportDirectory(posix.normalize(normalizeFilename(filename)));
+	return relativePath !== null && /(^|\/)fixtures\/index\.ts$/u.test(relativePath);
+}
+function readRelativeFixtureExportPath(exportPath, filename) {
+	const normalizedExportPath = normalizeFilename(exportPath);
+	if (!/^\.\.?(?:\/|$)/u.test(normalizedExportPath)) return null;
+	return normalizeFilename(resolve(posix.dirname(normalizeFilename(filename)), normalizedExportPath));
+}
+function isFixturesReExportPath(exportPath, filename) {
+	const resolvedExportPath = readRelativeFixtureExportPath(exportPath, filename);
+	if (!resolvedExportPath) return false;
+	const relativePath = readPathFromFixtureSupportDirectory(resolvedExportPath);
+	return relativePath !== null && /(^|\/)fixtures(?:\/|\.tsx?$|$)/u.test(relativePath);
+}
+function isAllowedFixturesReExportPath(exportPath, filename) {
+	if (!isFixturesBarrelFile(filename) || normalizeFilename(exportPath).endsWith("/")) return false;
+	const resolvedExportPath = readRelativeFixtureExportPath(exportPath, filename);
+	if (!resolvedExportPath) return false;
+	if (!(isFixturesFile(resolvedExportPath) || isFixturesFile(`${resolvedExportPath}.ts`) && !statSync(resolvedExportPath, { throwIfNoEntry: false })?.isFile() && [".ts", ".tsx"].some((extension) => statSync(`${resolvedExportPath}${extension}`, { throwIfNoEntry: false })?.isFile()))) return false;
+	const barrelDirectoryPath = posix.dirname(normalizeFilename(resolve(filename)));
+	const relativeExportPath = posix.relative(barrelDirectoryPath, resolvedExportPath);
+	return relativeExportPath.length > 0 && relativeExportPath !== ".." && !relativeExportPath.startsWith("../") && !posix.isAbsolute(relativeExportPath);
 }
 function isTestFile(filename) {
 	const relativePath = readPathFromTestsDirectory(filename);
@@ -458,4 +482,4 @@ function readExpectedHookNameFromFileStem(fileStem, filenameStyle) {
 function isHookOwnershipFileStem(fileStem, filenameStyle) {
 	return readExpectedHookNameFromFileStem(fileStem, filenameStyle) !== null;
 }
-export { readChildNodes as $, isExemptSupportBasename as A, isInTestsDirectory as B, getPathSegments as C, isAllowedFixturesImportPath as D, hasPathSegment as E, isFixturesFile as F, isPascalCase as G, isNestedClassNode as H, isInComponentOwnershipDirectory as I, isStrictAreaAllowedSupportFile as J, isReactClientEntrypoint as K, isInFixturesArea as L, isFixtureConstName as M, isFixtureConsumerFile as N, isAstNode as O, isFixtureLikeName as P, isTypeDeclaration as Q, isInStoriesDirectory as R, getFilenameWithoutExtension as S, hasBaseName as T, isNestedFunctionNode as U, isIntrinsicElementName as V, isNullLiteral as W, isTestIdAttributeName as X, isTestFile as Y, isTestsDirectoryPath as Z, COMPONENT_OWNERSHIP_SUPPORT_FILES as _, isHookOwnershipFileStem as a, readNearestPackageName as at, getComponentNameFromAncestors as b, readExpectedHookNameFromFileStem as c, readPathFromFirstMatchingDirectory as ct, readFilenameStyleLabels as d, readPatternIdentifierNames as dt, readDeclarationIdentifierNames as et, readHookExportPattern as f, readProgramReportNode as ft, COMPONENT_OWNERSHIP_DIRECTORY_NAMES as g, COMPONENT_OWNERSHIP_DIRECTORY_GLOBS as h, unwrapTypeScriptExpression as ht, isFilenameStyle as i, readMultipartComponentRootName as it, isFactoryFunctionName as j, isDirectChildOfAnyDirectory as k, readFilenameStyle as l, readPathFromStoriesDirectory as lt, readHookOwnershipFileGlobs as m, unwrapExpression as mt, FilenameStyle as n, readJsxAttributeName as nt, readComponentFilePattern as o, readPackageRelativePath as ot, readHookFilePattern as p, readRootPathBeforeDirectory as pt, isStoryOrTestTsxFile as q, filenameStyleRuleSchema as r, readLiteralStringValue as rt, readExpectedComponentNameFromFileStem as s, readPathFromDirectory as st, DEFAULT_FILENAME_STYLE as t, readDefaultExportName as tt, readFilenameStyleLabel as u, readPathFromTestsDirectory as ut, findDescendantFilePath as v, getStorySourceBaseName as w, getExtension as x, getBaseName as y, isInStoriesSubtree as z };
+export { isTestIdAttributeName as $, isDirectChildOfAnyDirectory as A, isInFixturesArea as B, getPathSegments as C, isAllowedFixturesImportPath as D, hasPathSegment as E, isFixtureLikeName as F, isNestedClassNode as G, isInStoriesSubtree as H, isFixturesBarrelFile as I, isPascalCase as J, isNestedFunctionNode as K, isFixturesFile as L, isFactoryFunctionName as M, isFixtureConstName as N, isAllowedFixturesReExportPath as O, isFixtureConsumerFile as P, isTestFile as Q, isFixturesReExportPath as R, getFilenameWithoutExtension as S, hasBaseName as T, isInTestsDirectory as U, isInStoriesDirectory as V, isIntrinsicElementName as W, isStoryOrTestTsxFile as X, isReactClientEntrypoint as Y, isStrictAreaAllowedSupportFile as Z, COMPONENT_OWNERSHIP_SUPPORT_FILES as _, unwrapExpression as _t, isHookOwnershipFileStem as a, readJsxAttributeName as at, getComponentNameFromAncestors as b, readExpectedHookNameFromFileStem as c, readNearestPackageName as ct, readFilenameStyleLabels as d, readPathFromFirstMatchingDirectory as dt, isTestsDirectoryPath as et, readHookExportPattern as f, readPathFromStoriesDirectory as ft, COMPONENT_OWNERSHIP_DIRECTORY_NAMES as g, readRootPathBeforeDirectory as gt, COMPONENT_OWNERSHIP_DIRECTORY_GLOBS as h, readProgramReportNode as ht, isFilenameStyle as i, readDefaultExportName as it, isExemptSupportBasename as j, isAstNode as k, readFilenameStyle as l, readPackageRelativePath as lt, readHookOwnershipFileGlobs as m, readPatternIdentifierNames as mt, FilenameStyle as n, readChildNodes as nt, readComponentFilePattern as o, readLiteralStringValue as ot, readHookFilePattern as p, readPathFromTestsDirectory as pt, isNullLiteral as q, filenameStyleRuleSchema as r, readDeclarationIdentifierNames as rt, readExpectedComponentNameFromFileStem as s, readMultipartComponentRootName as st, DEFAULT_FILENAME_STYLE as t, isTypeDeclaration as tt, readFilenameStyleLabel as u, readPathFromDirectory as ut, findDescendantFilePath as v, unwrapTypeScriptExpression as vt, getStorySourceBaseName as w, getExtension as x, getBaseName as y, isInComponentOwnershipDirectory as z };

@@ -1,4 +1,4 @@
-import { $ as readChildNodes, A as isExemptSupportBasename, B as isInTestsDirectory, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixturesFile, G as isPascalCase, H as isNestedClassNode, I as isInComponentOwnershipDirectory, J as isStrictAreaAllowedSupportFile, K as isReactClientEntrypoint, L as isInFixturesArea, M as isFixtureConstName, N as isFixtureConsumerFile, O as isAstNode, P as isFixtureLikeName, Q as isTypeDeclaration, R as isInStoriesDirectory, S as getFilenameWithoutExtension, T as hasBaseName, U as isNestedFunctionNode, V as isIntrinsicElementName, W as isNullLiteral, X as isTestIdAttributeName, Y as isTestFile, Z as isTestsDirectoryPath, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, a as isHookOwnershipFileStem, at as readNearestPackageName, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readPathFromFirstMatchingDirectory, dt as readPatternIdentifierNames, et as readDeclarationIdentifierNames, f as readHookExportPattern, ft as readProgramReportNode, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, ht as unwrapTypeScriptExpression, it as readMultipartComponentRootName, j as isFactoryFunctionName, k as isDirectChildOfAnyDirectory, l as readFilenameStyle, lt as readPathFromStoriesDirectory, mt as unwrapExpression, nt as readJsxAttributeName, o as readComponentFilePattern, ot as readPackageRelativePath, p as readHookFilePattern, pt as readRootPathBeforeDirectory, q as isStoryOrTestTsxFile, r as filenameStyleRuleSchema, rt as readLiteralStringValue, s as readExpectedComponentNameFromFileStem, st as readPathFromDirectory, tt as readDefaultExportName, ut as readPathFromTestsDirectory, v as findDescendantFilePath, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInStoriesSubtree } from "./filenameStyle.js";
+import { $ as isTestIdAttributeName, A as isDirectChildOfAnyDirectory, B as isInFixturesArea, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixtureLikeName, G as isNestedClassNode, H as isInStoriesSubtree, I as isFixturesBarrelFile, J as isPascalCase, K as isNestedFunctionNode, L as isFixturesFile, M as isFactoryFunctionName, N as isFixtureConstName, O as isAllowedFixturesReExportPath, P as isFixtureConsumerFile, Q as isTestFile, R as isFixturesReExportPath, S as getFilenameWithoutExtension, T as hasBaseName, U as isInTestsDirectory, V as isInStoriesDirectory, W as isIntrinsicElementName, X as isStoryOrTestTsxFile, Y as isReactClientEntrypoint, Z as isStrictAreaAllowedSupportFile, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, _t as unwrapExpression, a as isHookOwnershipFileStem, at as readJsxAttributeName, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readNearestPackageName, dt as readPathFromFirstMatchingDirectory, et as isTestsDirectoryPath, f as readHookExportPattern, ft as readPathFromStoriesDirectory, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, gt as readRootPathBeforeDirectory, ht as readProgramReportNode, it as readDefaultExportName, j as isExemptSupportBasename, k as isAstNode, l as readFilenameStyle, lt as readPackageRelativePath, mt as readPatternIdentifierNames, nt as readChildNodes, o as readComponentFilePattern, ot as readLiteralStringValue, p as readHookFilePattern, pt as readPathFromTestsDirectory, q as isNullLiteral, r as filenameStyleRuleSchema, rt as readDeclarationIdentifierNames, s as readExpectedComponentNameFromFileStem, st as readMultipartComponentRootName, tt as isTypeDeclaration, ut as readPathFromDirectory, v as findDescendantFilePath, vt as unwrapTypeScriptExpression, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInComponentOwnershipDirectory } from "./filenameStyle.js";
 import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -2950,32 +2950,49 @@ const noFixtureExportsOutsideFixtureEntrypointRule = {
 	meta: {
 		type: "problem",
 		docs: {
-			description: "Disallow exporting fixture_ or factory_ bindings outside nested \"fixtures.ts\" or \"fixtures.tsx\" entrypoints under \"__tests__/\" or \"stories/\"",
-			guidance: "Do not export fixture helpers outside fixture entrypoints under `__tests__` or `stories`. Move shared fixtures into the canonical fixture area."
+			description: "Keep fixture declarations in nested \"fixtures.ts[x]\" files and allow only owned re-exports from \"fixtures/index.ts\" under \"__tests__/\" or \"stories/\"",
+			guidance: "Declare shared fixtures in `fixtures.ts[x]` under `__tests__` or `stories`. A `fixtures/index.ts` barrel may re-export its own nested declaration files with unchanged named exports or bare wildcards; keep fixture exports inside that area."
 		},
 		schema: [],
-		messages: { unexpectedFixtureExport: "Export fixture helpers only from nested \"fixtures.ts\" or \"fixtures.tsx\" entrypoints under \"__tests__/\" or \"stories/\"." }
+		messages: { unexpectedFixtureExport: "Declare fixtures in nested \"fixtures.ts[x]\" files under \"__tests__/\" or \"stories/\". Re-export them only from their owning \"fixtures/index.ts\" barrel with unchanged names or a bare wildcard." }
 	},
 	create(context) {
 		if (isFixturesFile(context.filename)) return {};
-		return { ExportNamedDeclaration(node) {
-			if (node.declaration) readDeclarationIdentifierNames(node.declaration).forEach((name) => {
-				if (!isFixtureLikeName(name)) return;
+		const isFixtureBarrel = isFixturesBarrelFile(context.filename);
+		return {
+			ExportAllDeclaration(node) {
+				const exportPath = node.source.value;
+				if (!isFixtureBarrel && !isFixturesReExportPath(exportPath, context.filename)) return;
+				if (!node.exported && node.exportKind === "value" && isAllowedFixturesReExportPath(exportPath, context.filename)) return;
 				context.report({
-					node: node.declaration,
+					node,
 					messageId: "unexpectedFixtureExport"
 				});
-			});
-			node.specifiers.forEach((specifier) => {
-				if (specifier.type !== "ExportSpecifier") return;
-				const localName = specifier.local.type === "Identifier" ? specifier.local.name : String(specifier.local.value);
-				if (![specifier.exported.type === "Identifier" ? specifier.exported.name : String(specifier.exported.value), localName].find((name) => isFixtureLikeName(name))) return;
-				context.report({
-					node: specifier,
-					messageId: "unexpectedFixtureExport"
+			},
+			ExportNamedDeclaration(node) {
+				if (node.declaration) readDeclarationIdentifierNames(node.declaration).forEach((name) => {
+					if (!isFixtureLikeName(name)) return;
+					context.report({
+						node: node.declaration,
+						messageId: "unexpectedFixtureExport"
+					});
 				});
-			});
-		} };
+				const exportPath = node.source?.value;
+				const isFixtureSource = exportPath !== void 0 && isFixturesReExportPath(exportPath, context.filename);
+				const isOwnedSource = exportPath !== void 0 && isAllowedFixturesReExportPath(exportPath, context.filename);
+				node.specifiers.forEach((specifier) => {
+					if (specifier.type !== "ExportSpecifier") return;
+					const localName = specifier.local.type === "Identifier" ? specifier.local.name : String(specifier.local.value);
+					const exportedName = specifier.exported.type === "Identifier" ? specifier.exported.name : String(specifier.exported.value);
+					if (isOwnedSource && node.exportKind === "value" && specifier.exportKind === "value" && isFixtureLikeName(localName) && localName === exportedName) return;
+					if (!isFixtureBarrel && !isFixtureSource && !isFixtureLikeName(localName) && !isFixtureLikeName(exportedName)) return;
+					context.report({
+						node: specifier,
+						messageId: "unexpectedFixtureExport"
+					});
+				});
+			}
+		};
 	}
 };
 // src/oxlint/rules/no-inline-fixture-bindings-in-tests.ts
