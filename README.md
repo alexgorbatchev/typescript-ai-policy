@@ -110,10 +110,11 @@ At a glance, the shared policy enforces:
 - baseline guardrails such as strict equality, no `any`, and complete React Hook dependency lists (`react/exhaustive-deps` as an error)
 - component ownership files that export exactly one main component or one multipart component family, plus type-only secondary API, and live under canonical `components/`, `templates/`, or `layouts/` directories using `ComponentName.tsx` by default or `component-name.tsx` when `filenameStyle: FilenameStyle.DashCase` is configured
 - hook ownership files that export exactly one main `use*` hook, plus type-only secondary API, and live as direct-child `hooks/useThing.ts[x]` files by default or `hooks/use-thing.ts[x]` when `filenameStyle: FilenameStyle.DashCase` is configured
+- hook-owned `.tsx` files use hook contracts and matching tests instead of component naming, test-id, or Storybook ownership requirements; shared raw-JSX and direct-styling boundaries still apply
 - JSX-only React component code instead of `React.createElement(...)`
 - matching Storybook files for component ownership files under sibling `stories/` directories, with story support files limited to `helpers.ts[x]`, `fixtures.ts[x]`, or `fixtures/`
 - Storybook project support `.tsx` files under direct or nested `.storybook/` paths without treating them as component ownership files
-- matching test files for hook ownership files under sibling `__tests__/` directories, with test support files limited to `helpers.ts[x]`, `fixtures.ts[x]`, or `fixtures/`
+- matching test files for hook ownership files under sibling `__tests__/` directories, preserving the source basename and extension (`.ts` hooks require `.test.ts`; `.tsx` hooks require `.test.tsx`), with test support files limited to `helpers.ts[x]`, `fixtures.ts[x]`, or `fixtures/`
 - typed Storybook meta with package-relative titles, typed story exports, and required `play` functions
 - deterministic component test ids such as `ComponentName` and `ComponentName--child`, plus required root test ids for exported ownership components
 - canonical component ownership directories (`components/`, `templates/`, `layouts/`) as the only product `.tsx` surface allowed to render raw intrinsic JSX or pass direct `className` / `style` props, with file-role carve-outs for story/test support and Storybook `.storybook/` support files
