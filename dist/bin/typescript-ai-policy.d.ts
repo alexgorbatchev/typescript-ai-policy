@@ -1,4 +1,3 @@
-//#region src/semantic-fixes/types.d.ts
 type ApplySemanticFixesProgressEvent = {
   kind: "running-oxlint";
   targetDirectoryPath: string;
@@ -47,8 +46,6 @@ type ApplySemanticFixesResult = {
   plannedFixCount: number;
   skippedDiagnostics: readonly SkippedDiagnostic[];
 };
-//#endregion
-//#region src/cli/cli.d.ts
 type EnvironmentVariables = Record<string, string | undefined>;
 type CheckRunner = (command: readonly string[]) => Promise<void>;
 type RunCheckDependencies = {
@@ -70,7 +67,6 @@ type TypescriptAiPolicyCliDependencies = {
   writeStderr: (text: string) => void;
   writeStdout: (text: string) => void;
 };
-declare function runCheck(dependencies?: RunCheckDependencies): Promise<void>;
-declare function runTypescriptAiPolicyCli(argv: readonly string[], dependencies?: TypescriptAiPolicyCliDependencies): Promise<number>;
-//#endregion
-export { runCheck, runTypescriptAiPolicyCli };
+export declare function runCheck(dependencies?: RunCheckDependencies): Promise<void>;
+export declare function runTypescriptAiPolicyCli(argv: readonly string[], dependencies?: TypescriptAiPolicyCliDependencies): Promise<number>;
+export {};

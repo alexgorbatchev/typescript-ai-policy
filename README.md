@@ -35,14 +35,12 @@ bun add -d @alexgorbatchev/typescript-ai-policy oxfmt oxlint
 
 If you want to use the `typescript-ai-policy fix-semantic` command, install its optional peer dependencies:
 
-- If your project is already using **TypeScript 7+**:
-  ```bash
-  bun add -d typescript
-  ```
-- If your project is on **TypeScript 6** (you must also install the native preview LSP backend for the fixer to run):
-  ```bash
-  bun add -d typescript @typescript/native-preview
-  ```
+```bash
+bun add -d typescript@npm:@typescript/typescript6@latest @typescript/native@npm:typescript@latest
+```
+
+The `typescript` alias provides the TypeScript 6 compiler API used by semantic fixes. The `@typescript/native`
+alias provides the TypeScript 7 compiler and LSP backend. Help, `check`, and `guidance` work without either compiler.
 
 The published package ships compiled `.js` runtime files plus `.d.ts` declarations. The installed `typescript-ai-policy`
 CLI runs through Bun, so Bun is required to execute the package-installed bin. The `fix-semantic` command still
@@ -109,7 +107,7 @@ these TypeScript config entrypoints.
 
 At a glance, the shared policy enforces:
 
-- baseline guardrails such as strict equality and no `any`
+- baseline guardrails such as strict equality, no `any`, and complete React Hook dependency lists (`react/exhaustive-deps` as an error)
 - component ownership files that export exactly one main component or one multipart component family, plus type-only secondary API, and live under canonical `components/`, `templates/`, or `layouts/` directories using `ComponentName.tsx` by default or `component-name.tsx` when `filenameStyle: FilenameStyle.DashCase` is configured
 - hook ownership files that export exactly one main `use*` hook, plus type-only secondary API, and live as direct-child `hooks/useThing.ts[x]` files by default or `hooks/use-thing.ts[x]` when `filenameStyle: FilenameStyle.DashCase` is configured
 - JSX-only React component code instead of `React.createElement(...)`
@@ -150,6 +148,11 @@ component behavior:
 - the same story layer can back CI interaction coverage
 - the same stories also act as the human visual reference for the component
 - component structure and component verification stay in one place instead of drifting across separate ad-hoc test files
+
+A `main.tsx` outside component ownership directories is a React client entrypoint when it has no exports or local
+component declarations and directly renders JSX through an imported `react-dom/client` `createRoot` call (chained
+or assigned to a local root). Such bootstraps do not require a component export, ownership directory, or story.
+All other policy checks still apply; the filename alone does not qualify a file as an entrypoint.
 
 This package does **not** wire your CI for you, but it does enforce the repository shape required for Storybook-driven
 component verification.

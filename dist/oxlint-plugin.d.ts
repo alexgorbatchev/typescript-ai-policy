@@ -1,4 +1,3 @@
-//#region src/oxlint/plugin.d.ts
 type PluginMeta = {
   name: string;
 };
@@ -8,5 +7,4 @@ type OxlintPlugin = {
   rules: PluginRules;
 };
 declare const plugin: OxlintPlugin;
-//#endregion
 export { plugin as default };

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolveCommand } from "package-manager-detector/commands";
 import { detect, getUserAgent } from "package-manager-detector/detect";
-//#region src/shared/packageUsageNotice.ts
+// src/shared/packageUsageNotice.ts
 const PACKAGE_USAGE_NOTICE_EMITTED = Symbol.for("@alexgorbatchev/typescript-ai-policy.package-usage-notice-emitted");
 const PACKAGE_USAGE_NOTICE_WRITER = Symbol.for("@alexgorbatchev/typescript-ai-policy.package-usage-notice-writer");
 function isPackageMetadata(value) {
@@ -47,5 +47,4 @@ function printPackageUsageNoticeOnce(writer) {
 	(writer ?? readPackageUsageNoticeWriter())(readPackageUsageNotice());
 	Reflect.set(globalThis, PACKAGE_USAGE_NOTICE_EMITTED, true);
 }
-//#endregion
 export { printPackageUsageNoticeOnce as t };

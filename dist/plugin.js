@@ -1,8 +1,8 @@
-import { $ as readDeclarationIdentifierNames, A as isExemptSupportBasename, B as isInTestsDirectory, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixturesFile, G as isPascalCase, H as isNestedClassNode, I as isInComponentOwnershipDirectory, J as isTestFile, K as isStoryOrTestTsxFile, L as isInFixturesArea, M as isFixtureConstName, N as isFixtureConsumerFile, O as isAstNode, P as isFixtureLikeName, Q as readChildNodes, R as isInStoriesDirectory, S as getFilenameWithoutExtension, T as hasBaseName, U as isNestedFunctionNode, V as isIntrinsicElementName, W as isNullLiteral, X as isTestsDirectoryPath, Y as isTestIdAttributeName, Z as isTypeDeclaration, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, a as isHookOwnershipFileStem, at as readPackageRelativePath, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readPathFromStoriesDirectory, dt as readProgramReportNode, et as readDefaultExportName, f as readHookExportPattern, ft as readRootPathBeforeDirectory, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, it as readNearestPackageName, j as isFactoryFunctionName, k as isDirectChildOfAnyDirectory, l as readFilenameStyle, lt as readPathFromTestsDirectory, mt as unwrapTypeScriptExpression, nt as readLiteralStringValue, o as readComponentFilePattern, ot as readPathFromDirectory, p as readHookFilePattern, pt as unwrapExpression, q as isStrictAreaAllowedSupportFile, r as filenameStyleRuleSchema, rt as readMultipartComponentRootName, s as readExpectedComponentNameFromFileStem, st as readPathFromFirstMatchingDirectory, tt as readJsxAttributeName, ut as readPatternIdentifierNames, v as findDescendantFilePath, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInStoriesSubtree } from "./filenameStyle.js";
+import { $ as readChildNodes, A as isExemptSupportBasename, B as isInTestsDirectory, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixturesFile, G as isPascalCase, H as isNestedClassNode, I as isInComponentOwnershipDirectory, J as isStrictAreaAllowedSupportFile, K as isReactClientEntrypoint, L as isInFixturesArea, M as isFixtureConstName, N as isFixtureConsumerFile, O as isAstNode, P as isFixtureLikeName, Q as isTypeDeclaration, R as isInStoriesDirectory, S as getFilenameWithoutExtension, T as hasBaseName, U as isNestedFunctionNode, V as isIntrinsicElementName, W as isNullLiteral, X as isTestIdAttributeName, Y as isTestFile, Z as isTestsDirectoryPath, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, a as isHookOwnershipFileStem, at as readNearestPackageName, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readPathFromFirstMatchingDirectory, dt as readPatternIdentifierNames, et as readDeclarationIdentifierNames, f as readHookExportPattern, ft as readProgramReportNode, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, ht as unwrapTypeScriptExpression, it as readMultipartComponentRootName, j as isFactoryFunctionName, k as isDirectChildOfAnyDirectory, l as readFilenameStyle, lt as readPathFromStoriesDirectory, mt as unwrapExpression, nt as readJsxAttributeName, o as readComponentFilePattern, ot as readPackageRelativePath, p as readHookFilePattern, pt as readRootPathBeforeDirectory, q as isStoryOrTestTsxFile, r as filenameStyleRuleSchema, rt as readLiteralStringValue, s as readExpectedComponentNameFromFileStem, st as readPathFromDirectory, tt as readDefaultExportName, ut as readPathFromTestsDirectory, v as findDescendantFilePath, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInStoriesSubtree } from "./filenameStyle.js";
 import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { existsSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-//#region src/oxlint/rules/testid-naming-convention.ts
+// src/oxlint/rules/testid-naming-convention.ts
 const testIdNamingConventionRule = {
 	meta: {
 		type: "suggestion",
@@ -42,8 +42,7 @@ const testIdNamingConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-react-create-element.ts
+// src/oxlint/rules/no-react-create-element.ts
 const noReactCreateElementRule = {
 	meta: {
 		type: "problem",
@@ -80,8 +79,7 @@ const noReactCreateElementRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/require-component-root-testid.ts
+// src/oxlint/rules/require-component-root-testid.ts
 const requireComponentRootTestIdRule = {
 	meta: {
 		type: "problem",
@@ -370,8 +368,7 @@ function isValidChildTestId(value, componentName) {
 function summarizeNode(node) {
 	return node.type.replace(/Expression$/u, " expression").toLowerCase();
 }
-//#endregion
-//#region src/oxlint/rules/no-non-running-tests.ts
+// src/oxlint/rules/no-non-running-tests.ts
 const TEST_FUNCTION_NAMES = /* @__PURE__ */ new Set([
 	"describe",
 	"it",
@@ -415,8 +412,7 @@ const noNonRunningTestsRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-conditional-logic-in-tests.ts
+// src/oxlint/rules/no-conditional-logic-in-tests.ts
 const noConditionalLogicInTestsRule = {
 	meta: {
 		type: "problem",
@@ -454,8 +450,7 @@ const noConditionalLogicInTestsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-throw-in-tests.ts
+// src/oxlint/rules/no-throw-in-tests.ts
 const noThrowInTestsRule = {
 	meta: {
 		type: "problem",
@@ -478,8 +473,7 @@ const noThrowInTestsRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/require-template-indent.ts
+// src/oxlint/rules/require-template-indent.ts
 function readIndent(line) {
 	const indentMatch = line.match(/^[ \t]*/u);
 	return indentMatch ? indentMatch[0] : "";
@@ -550,8 +544,7 @@ const requireTemplateIndentRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-module-mocking.ts
+// src/oxlint/rules/no-module-mocking.ts
 function readCalleePath(node) {
 	if (node.type === "Identifier") return [node.name];
 	if (node.type !== "MemberExpression" || node.computed || node.property.type !== "Identifier") return null;
@@ -599,8 +592,7 @@ const noModuleMockingRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-test-file-exports.ts
+// src/oxlint/rules/no-test-file-exports.ts
 const TEST_FILE_NAME_PATTERN = /\.test\.tsx?$/u;
 const noTestFileExportsRule = {
 	meta: {
@@ -642,8 +634,7 @@ const noTestFileExportsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-imports-from-tests-directory.ts
+// src/oxlint/rules/no-imports-from-tests-directory.ts
 function readStringLiteralValue(node) {
 	if (node?.type === "Literal" && typeof node.value === "string") return node.value;
 	if (node?.type === "TemplateLiteral" && node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? node.quasis[0]?.value.raw ?? null;
@@ -707,8 +698,7 @@ const noImportsFromTestsDirectoryRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/index-file-contract.ts
+// src/oxlint/rules/index-file-contract.ts
 function isIndexModuleFile(filename) {
 	const baseName = getBaseName(filename);
 	return baseName === "index.ts" || baseName === "index.tsx";
@@ -793,8 +783,7 @@ const indexFileContractRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-type-imports-from-constants.ts
+// src/oxlint/rules/no-type-imports-from-constants.ts
 function readImportBindingName(specifier) {
 	if (specifier.local?.type === "Identifier") return specifier.local.name;
 	return "this binding";
@@ -844,8 +833,7 @@ const noTypeImportsFromConstantsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-type-exports-from-constants.ts
+// src/oxlint/rules/no-type-exports-from-constants.ts
 function readExportedSpecifierName$6(specifier) {
 	if (specifier.exported.type === "Identifier") return specifier.exported.name;
 	return String(specifier.exported.value);
@@ -910,8 +898,7 @@ const noTypeExportsFromConstantsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-value-exports-from-types.ts
+// src/oxlint/rules/no-value-exports-from-types.ts
 function readExportedSpecifierName$5(specifier) {
 	if (specifier.exported.type === "Identifier") return specifier.exported.name;
 	return String(specifier.exported.value);
@@ -990,8 +977,7 @@ const noValueExportsFromTypesRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/interface-naming-convention.ts
+// src/oxlint/rules/interface-naming-convention.ts
 function isExternallyOwnedAmbientInterface(node) {
 	if (node.declare === true && node.parent?.type !== "ExportNamedDeclaration") return true;
 	let current = node.parent;
@@ -1032,8 +1018,7 @@ const interfaceNamingConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-i-prefixed-type-aliases.ts
+// src/oxlint/rules/no-i-prefixed-type-aliases.ts
 function readSuggestedTypeAliasName(typeAliasName) {
 	return typeAliasName.slice(1);
 }
@@ -1065,8 +1050,7 @@ const noIPrefixedTypeAliasesRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-inline-type-expressions.ts
+// src/oxlint/rules/no-inline-type-expressions.ts
 const INLINE_TYPE_LABEL_BY_NODE_TYPE = {
 	TSConditionalType: "conditional type expression",
 	TSConstructorType: "constructor-signature type expression",
@@ -1171,8 +1155,7 @@ const noInlineTypeExpressionsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-inline-type-imports.ts
+// src/oxlint/rules/no-inline-type-imports.ts
 const noInlineTypeImportsRule = {
 	meta: {
 		type: "problem",
@@ -1195,8 +1178,7 @@ const noInlineTypeImportsRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-direct-interface-to-type-assignment.ts
+// src/oxlint/rules/no-direct-interface-to-type-assignment.ts
 function isInterfaceName(name) {
 	return /^I[A-Z]/u.test(name);
 }
@@ -1222,8 +1204,7 @@ const noDirectInterfaceToTypeAssignmentRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-trivial-forwarding-function.ts
+// src/oxlint/rules/no-trivial-forwarding-function.ts
 function readParentNode(node) {
 	const parentNode = Reflect.get(node, "parent");
 	return isAstNode(parentNode) ? parentNode : void 0;
@@ -1390,8 +1371,7 @@ const noTrivialForwardingFunctionRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/component-file-location-convention.ts
+// src/oxlint/rules/component-file-location-convention.ts
 const componentFileLocationConventionRule = {
 	meta: {
 		type: "problem",
@@ -1405,6 +1385,7 @@ const componentFileLocationConventionRule = {
 	create(context) {
 		if (getExtension(context.filename) !== ".tsx") return {};
 		return { Program(node) {
+			if (isReactClientEntrypoint(context.filename, node)) return;
 			if (isInTestsDirectory(context.filename) || hasPathSegment(context.filename, "hooks")) return;
 			if (COMPONENT_OWNERSHIP_DIRECTORY_NAMES.some((directoryName) => hasPathSegment(context.filename, directoryName))) return;
 			context.report({
@@ -1414,8 +1395,7 @@ const componentFileLocationConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/component-directory-file-convention.ts
+// src/oxlint/rules/component-directory-file-convention.ts
 function isAllowedComponentDirectoryRelativePath(relativePath, filename) {
 	if (!relativePath) return false;
 	if (isInStoriesSubtree(relativePath)) return true;
@@ -1445,8 +1425,7 @@ const componentDirectoryFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/component-file-contract.ts
+// src/oxlint/rules/component-file-contract.ts
 function readExportedSpecifierName$4(specifier) {
 	if (specifier.exported.type === "Identifier") return specifier.exported.name;
 	return String(specifier.exported.value);
@@ -1576,6 +1555,7 @@ const componentFileContractRule = {
 	create(context) {
 		if (isExemptSupportBasename(context.filename) || isInStoriesDirectory(context.filename) || isInTestsDirectory(context.filename)) return {};
 		return { Program(node) {
+			if (isReactClientEntrypoint(context.filename, node)) return;
 			const rawRuntimeExportEntries = readRuntimeExportEntries$1(node);
 			const validComponentNames = rawRuntimeExportEntries.filter(isValidMainComponentRuntimeExport).map((entry) => entry.name);
 			const runtimeExportEntries = rawRuntimeExportEntries.filter((entry) => !(entry.kind === "default-export" && validComponentNames.includes(entry.name)));
@@ -1602,8 +1582,7 @@ const componentFileContractRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/component-file-naming-convention.ts
+// src/oxlint/rules/component-file-naming-convention.ts
 function isTypeOnlyExportSpecifier$3(specifier, exportDeclaration) {
 	return exportDeclaration.exportKind === "type" || specifier.exportKind === "type";
 }
@@ -1712,8 +1691,7 @@ const componentFileNamingConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/component-story-file-convention.ts
+// src/oxlint/rules/component-story-file-convention.ts
 function readRequiredStoriesDirectoryPath(filename) {
 	return join(dirname(filename), "stories");
 }
@@ -1750,7 +1728,10 @@ const componentStoryFileConventionRule = {
 	create(context) {
 		if (isExemptSupportBasename(context.filename) || isInStoriesDirectory(context.filename) || isInTestsDirectory(context.filename)) return {};
 		return { Program(node) {
-			if (findDescendantFilePath(readRequiredStoriesDirectoryPath(context.filename), readRequiredStoryFileName(context.filename))) return;
+			if (isReactClientEntrypoint(context.filename, node)) return;
+			const requiredStoriesDirectoryPath = readRequiredStoriesDirectoryPath(context.filename);
+			const requiredStoryFileName = readRequiredStoryFileName(context.filename);
+			if (findDescendantFilePath(requiredStoriesDirectoryPath, requiredStoryFileName)) return;
 			context.report({
 				node: readReportNode(node),
 				messageId: "missingComponentStoryFile"
@@ -1758,8 +1739,7 @@ const componentStoryFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/stories-directory-file-convention.ts
+// src/oxlint/rules/stories-directory-file-convention.ts
 const ALLOWED_ROOT_STORY_FILES_PATTERN = /^[^/]+\.stories\.tsx$/u;
 const ALLOWED_SUPPORT_FILES$1 = /* @__PURE__ */ new Set([
 	"fixtures.ts",
@@ -1794,8 +1774,7 @@ const storiesDirectoryFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/story-file-location-convention.ts
+// src/oxlint/rules/story-file-location-convention.ts
 function readRequiredSiblingComponentFilePath(filename) {
 	const storySourceBaseName = getStorySourceBaseName(filename);
 	if (!storySourceBaseName) return null;
@@ -1835,8 +1814,7 @@ const storyFileLocationConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/story-meta-type-annotation.ts
+// src/oxlint/rules/story-meta-type-annotation.ts
 function readDefaultExportDeclaration$2(program) {
 	return program.body.find((statement) => statement.type === "ExportDefaultDeclaration") ?? null;
 }
@@ -1914,8 +1892,7 @@ const storyMetaTypeAnnotationRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/story-title-convention.ts
+// src/oxlint/rules/story-title-convention.ts
 function readDefaultExportDeclaration$1(program) {
 	return program.body.find((statement) => statement.type === "ExportDefaultDeclaration") ?? null;
 }
@@ -2012,8 +1989,7 @@ const storyTitleConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/story-export-contract.ts
+// src/oxlint/rules/story-export-contract.ts
 function readDefaultExportDeclaration(program) {
 	return program.body.find((statement) => statement.type === "ExportDefaultDeclaration") ?? null;
 }
@@ -2252,8 +2228,7 @@ const storyExportContractRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/hook-export-location-convention.ts
+// src/oxlint/rules/hook-export-location-convention.ts
 const HOOK_DIRECTORY_NAMES = /* @__PURE__ */ new Set(["hooks"]);
 const ALLOWED_HOOK_EXTENSIONS = /* @__PURE__ */ new Set([".ts", ".tsx"]);
 function readExportedSpecifierName$2(specifier) {
@@ -2339,8 +2314,7 @@ const hookExportLocationConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/hooks-directory-file-convention.ts
+// src/oxlint/rules/hooks-directory-file-convention.ts
 function isAllowedHookOwnershipBasename(filename, filenameStyle) {
 	const extension = getExtension(filename);
 	if (extension !== ".ts" && extension !== ".tsx") return false;
@@ -2378,8 +2352,7 @@ const hooksDirectoryFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/hook-file-contract.ts
+// src/oxlint/rules/hook-file-contract.ts
 function readExportedSpecifierName$1(specifier) {
 	if (specifier.exported.type === "Identifier") return specifier.exported.name;
 	return String(specifier.exported.value);
@@ -2491,8 +2464,7 @@ const hookFileContractRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/hook-file-naming-convention.ts
+// src/oxlint/rules/hook-file-naming-convention.ts
 function isTypeOnlyExportSpecifier(specifier, exportDeclaration) {
 	return exportDeclaration.exportKind === "type" || specifier.exportKind === "type";
 }
@@ -2582,8 +2554,7 @@ const hookFileNamingConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/hook-test-file-convention.ts
+// src/oxlint/rules/hook-test-file-convention.ts
 function readRequiredTestsDirectoryPath(filename) {
 	return join(dirname(filename), "__tests__");
 }
@@ -2603,7 +2574,9 @@ const hookTestFileConventionRule = {
 	create(context) {
 		if (isExemptSupportBasename(context.filename) || isInStoriesDirectory(context.filename) || isInTestsDirectory(context.filename)) return {};
 		return { Program(node) {
-			if (findDescendantFilePath(readRequiredTestsDirectoryPath(context.filename), readRequiredHookTestFileName(context.filename))) return;
+			const requiredTestsDirectoryPath = readRequiredTestsDirectoryPath(context.filename);
+			const requiredTestFileName = readRequiredHookTestFileName(context.filename);
+			if (findDescendantFilePath(requiredTestsDirectoryPath, requiredTestFileName)) return;
 			context.report({
 				node: readProgramReportNode(node),
 				messageId: "missingHookTestFile"
@@ -2611,8 +2584,7 @@ const hookTestFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/test-file-location-convention.ts
+// src/oxlint/rules/test-file-location-convention.ts
 const TEST_FRAMEWORK_MODULES = /* @__PURE__ */ new Set([
 	"@jest/globals",
 	"bun:test",
@@ -2680,8 +2652,7 @@ const testFileLocationConventionRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/tests-directory-file-convention.ts
+// src/oxlint/rules/tests-directory-file-convention.ts
 const ALLOWED_ROOT_TEST_FILES_PATTERN = /^[^/]+\.test\.tsx?$/u;
 const ALLOWED_SUPPORT_FILES = /* @__PURE__ */ new Set([
 	"fixtures.ts",
@@ -2716,8 +2687,7 @@ const testsDirectoryFileConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/fixture-file-contract.ts
+// src/oxlint/rules/fixture-file-contract.ts
 const fixtureFileContractRule = {
 	meta: {
 		type: "problem",
@@ -2784,8 +2754,7 @@ const fixtureFileContractRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/fixture-export-naming-convention.ts
+// src/oxlint/rules/fixture-export-naming-convention.ts
 const fixtureExportNamingConventionRule = {
 	meta: {
 		type: "problem",
@@ -2826,8 +2795,7 @@ const fixtureExportNamingConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/fixture-export-type-contract.ts
+// src/oxlint/rules/fixture-export-type-contract.ts
 function readRootQualifiedIdentifierName(node) {
 	if (!node) return null;
 	if (node.type === "Identifier") return node.name;
@@ -2986,8 +2954,7 @@ const fixtureExportTypeContractRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-fixture-exports-outside-fixture-entrypoint.ts
+// src/oxlint/rules/no-fixture-exports-outside-fixture-entrypoint.ts
 const noFixtureExportsOutsideFixtureEntrypointRule = {
 	meta: {
 		type: "problem",
@@ -3020,8 +2987,7 @@ const noFixtureExportsOutsideFixtureEntrypointRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-inline-fixture-bindings-in-tests.ts
+// src/oxlint/rules/no-inline-fixture-bindings-in-tests.ts
 const noInlineFixtureBindingsInTestsRule = {
 	meta: {
 		type: "problem",
@@ -3056,8 +3022,7 @@ const noInlineFixtureBindingsInTestsRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/fixture-import-path-convention.ts
+// src/oxlint/rules/fixture-import-path-convention.ts
 function readImportSpecifierNames(specifier) {
 	if (specifier.type === "ImportSpecifier") return {
 		importedName: specifier.imported.type === "Identifier" ? specifier.imported.name : String(specifier.imported.value),
@@ -3088,7 +3053,8 @@ const fixtureImportPathConventionRule = {
 	create(context) {
 		if (!isFixtureConsumerFile(context.filename)) return {};
 		return { ImportDeclaration(node) {
-			if (isAllowedFixturesImportPath(typeof node.source.value === "string" ? node.source.value : "", context.filename)) {
+			const importPath = typeof node.source.value === "string" ? node.source.value : "";
+			if (isAllowedFixturesImportPath(importPath, context.filename)) {
 				if (node.specifiers.length === 0) {
 					context.report({
 						node,
@@ -3130,8 +3096,7 @@ const fixtureImportPathConventionRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-local-type-declarations-in-fixture-files.ts
+// src/oxlint/rules/no-local-type-declarations-in-fixture-files.ts
 const DECLARATION_MESSAGE_ID_BY_TYPE = {
 	TSEnumDeclaration: "unexpectedEnumDeclaration",
 	TSInterfaceDeclaration: "unexpectedInterfaceDeclaration",
@@ -3175,8 +3140,7 @@ const noLocalTypeDeclarationsInFixtureFilesRule = {
 		};
 	}
 };
-//#endregion
-//#region src/oxlint/rules/single-fixture-entrypoint.ts
+// src/oxlint/rules/single-fixture-entrypoint.ts
 const FIXTURE_ENTRYPOINT_CANDIDATE_KEYS = [
 	"fixtures.ts",
 	"fixtures.tsx",
@@ -3255,8 +3219,7 @@ const singleFixtureEntrypointRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-lint-disable-comments.ts
+// src/oxlint/rules/no-lint-disable-comments.ts
 const noLintDisableCommentsRule = {
 	meta: {
 		type: "problem",
@@ -3279,8 +3242,7 @@ const noLintDisableCommentsRule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-classname-style-props-outside-component-globs.ts
+// src/oxlint/rules/no-classname-style-props-outside-component-globs.ts
 const noClassNameStylePropsOutsideComponentGlobsRuleModule = {
 	meta: {
 		type: "problem",
@@ -3316,8 +3278,7 @@ const noClassNameStylePropsOutsideComponentGlobsRuleModule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-intrinsic-elements-outside-component-globs.ts
+// src/oxlint/rules/no-intrinsic-elements-outside-component-globs.ts
 const noIntrinsicElementsOutsideComponentGlobsRuleModule = {
 	meta: {
 		type: "problem",
@@ -3340,8 +3301,7 @@ const noIntrinsicElementsOutsideComponentGlobsRuleModule = {
 		} };
 	}
 };
-//#endregion
-//#region src/oxlint/rules/no-arbitrary-child-selectors.ts
+// src/oxlint/rules/no-arbitrary-child-selectors.ts
 const ARBITRARY_CUSTOM_COMPONENT_SELECTOR_REGEX = /\[&[^\s]*[A-Z][A-Za-z0-9]*/;
 const ARBITRARY_CHILD_SELECTOR_REGEX = /\[&[^\s]*[_>~+*]/;
 const CSS_VARIABLE_OVERRIDE_REGEX = /\[--[a-zA-Z0-9_-]+:/;
@@ -3371,8 +3331,7 @@ function findClassJSXAttribute(node) {
 	}
 	return null;
 }
-//#endregion
-//#region src/oxlint/plugin.ts
+// src/oxlint/plugin.ts
 const plugin = new Proxy({
 	meta: { name: "@alexgorbatchev" },
 	rules: {
@@ -3484,5 +3443,4 @@ const plugin = new Proxy({
 	printPackageUsageNoticeOnce();
 	return Reflect.get(target, property, receiver);
 } });
-//#endregion
 export { plugin as t };

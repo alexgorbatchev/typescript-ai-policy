@@ -1,7 +1,7 @@
 import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { t as mergeConfig } from "./mergeConfig.js";
 import { defineConfig } from "oxfmt";
-//#region src/oxfmt/createOxfmtConfig.ts
+// src/oxfmt/createOxfmtConfig.ts
 const DEFAULT_OXFMT_CONFIG = defineConfig({
 	printWidth: 120,
 	tabWidth: 2,
@@ -19,7 +19,7 @@ const DEFAULT_OXFMT_CONFIG = defineConfig({
 });
 function createOxfmtConfig(callback) {
 	printPackageUsageNoticeOnce();
-	return defineConfig(mergeConfig(callback?.() ?? defineConfig({}), DEFAULT_OXFMT_CONFIG));
+	const userConfig = callback?.() ?? defineConfig({});
+	return defineConfig(mergeConfig(userConfig, DEFAULT_OXFMT_CONFIG));
 }
-//#endregion
 export { createOxfmtConfig as default };

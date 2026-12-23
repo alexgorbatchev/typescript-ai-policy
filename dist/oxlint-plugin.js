@@ -1,2 +1,1 @@
-import { t as plugin } from "./plugin.js";
-export { plugin as default };
+export { t as default } from "./plugin.js";
