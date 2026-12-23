@@ -23,7 +23,7 @@ If you want a loose collection of optional style rules, this package is the wron
 - shared Oxlint config
 - custom `@alexgorbatchev/*` rules aimed at common LLM failure modes
 - diagnostics written as direct repair instructions
-- a semantic-fix CLI for a small set of safe structural fixes
+- the `typescript-ai-policy` CLI with `fix-semantic` and `guidance` commands
 
 Upstream Oxlint, TypeScript, and Jest rules stay enabled as baseline correctness guardrails.
 
@@ -33,15 +33,16 @@ Upstream Oxlint, TypeScript, and Jest rules stay enabled as baseline correctness
 bun add -d @alexgorbatchev/typescript-ai-policy oxfmt oxlint
 ```
 
-If you want the semantic-fix CLI, install its optional peer dependencies too:
+If you want to use the `typescript-ai-policy fix-semantic` command, install its optional peer dependencies too:
 
 ```bash
 bun add -d typescript @typescript/native-preview
 ```
 
-The published package ships compiled `.js` runtime files plus `.d.ts` declarations. The installed semantic-fix CLI runs
-through Node.js, so Bun is not required just to execute the package-installed bin, but the CLI still expects its
-optional peer dependencies to be installed in the consuming project.
+The published package ships compiled `.js` runtime files plus `.d.ts` declarations. The installed `typescript-ai-policy`
+CLI runs through Bun, so Bun is required to execute the package-installed bin. The `fix-semantic` command still
+expects its optional peer dependencies to be installed in the consuming project, while `guidance` only reads the
+published policy metadata.
 
 ## Quick start
 
@@ -60,19 +61,35 @@ export default createOxfmtConfig(() => ({
 ```ts
 import createOxlintConfig from "@alexgorbatchev/typescript-ai-policy/oxlint-config";
 
-export default createOxlintConfig(() => ({
+export default createOxlintConfig({
   ignorePatterns: ["coverage"],
   rules: {
     "no-var": "error",
   },
-}));
+});
 ```
 
-Both config entrypoints export factory functions. The callback is optional and is deep-merged **before** the shared
-defaults, so the shared policy still wins on conflicting keys.
+Both config entrypoints export factory functions. `createOxlintConfig(...)` accepts either a config object or a
+callback that returns one. The returned user config is deep-merged **before** the shared defaults, so the shared
+policy still wins on conflicting keys.
 
-For Oxlint specifically, consumer configs are extension-only. If the callback tries to redefine a shared rule, the
-factory throws instead of letting repositories silently weaken the policy downstream.
+For Oxlint specifically, consumer configs are extension-only. If the provided config tries to redefine a shared rule,
+the factory throws instead of letting repositories silently weaken the policy downstream.
+
+`createOxlintConfig` also exports `FilenameStyle` as a named export from
+`@alexgorbatchev/typescript-ai-policy/oxlint-config`. `createOxlintConfig` reserves the `filenameStyle` key for this
+package's shared filename policy. It defaults to `FilenameStyle.PascalCase`, which enforces `ComponentName.tsx` and
+`useThing.ts{,x}` ownership files. Set `filenameStyle: FilenameStyle.DashCase` to enforce `component-name.tsx` and
+`use-thing.ts{,x}` instead:
+
+```ts
+import createOxlintConfig, { FilenameStyle } from "@alexgorbatchev/typescript-ai-policy/oxlint-config";
+
+export default createOxlintConfig({
+  filenameStyle: FilenameStyle.DashCase,
+  ignorePatterns: ["coverage"],
+});
+```
 
 When you run Oxlint manually, use Bun to launch the CLI:
 
@@ -87,15 +104,21 @@ these TypeScript config entrypoints.
 
 At a glance, the shared policy enforces:
 
-- one runtime React component per ownership file
-- one runtime hook per ownership file
-- matching Storybook files for component ownership files under sibling `stories/` directories
-- matching test files for hook ownership files under sibling `__tests__/` directories
-- typed Storybook meta with package-relative titles and typed stories with `play` functions
-- deterministic component test ids such as `ComponentName` and `ComponentName--child`
-- strict boundaries between runtime code, test code, story code, and fixture code
+- baseline guardrails such as strict equality and no `any`
+- component ownership files that export exactly one main component or one multipart component family, plus type-only secondary API, and live under canonical `components/`, `templates/`, or `layouts/` directories using `ComponentName.tsx` by default or `component-name.tsx` when `filenameStyle: FilenameStyle.DashCase` is configured
+- hook ownership files that export exactly one main `use*` hook, plus type-only secondary API, and live as direct-child `hooks/useThing.ts[x]` files by default or `hooks/use-thing.ts[x]` when `filenameStyle: FilenameStyle.DashCase` is configured
+- JSX-only React component code instead of `React.createElement(...)`
+- matching Storybook files for component ownership files under sibling `stories/` directories, with story support files limited to `helpers.ts[x]`, `fixtures.ts[x]`, or `fixtures/`
+- Storybook project support `.tsx` files under direct or nested `.storybook/` paths without treating them as component ownership files
+- matching test files for hook ownership files under sibling `__tests__/` directories, with test support files limited to `helpers.ts[x]`, `fixtures.ts[x]`, or `fixtures/`
+- typed Storybook meta with package-relative titles, typed story exports, and required `play` functions
+- deterministic component test ids such as `ComponentName` and `ComponentName--child`, plus required root test ids for exported ownership components
+- canonical component ownership directories (`components/`, `templates/`, `layouts/`) as the only product `.tsx` surface allowed to render raw intrinsic JSX or pass direct `className` / `style` props, with file-role carve-outs for story/test support and Storybook `.storybook/` support files
+- strict boundaries between runtime code, test code, story code, and fixture code, including no imports from `__tests__/` into runtime code and no type imports from `constants.ts`
+- test-file discipline: no skipped or focused tests, no conditional logic, no `throw`, no module mocking, no test-file exports, and no inline fixture bindings
+- fixture discipline: canonical location, single entrypoint, constrained export naming and export types, no local type declarations, and canonical fixture import paths
 - explicit type/value ownership rules for files such as `index.ts`, `constants.ts`, and `types.ts`
-- strict naming and structural conventions for interfaces and type aliases
+- strict type and function-contract rules: `I*` interfaces only, no `I*` type aliases, no direct interface-to-type passthrough aliases, no trivial property-selector forwarding wrappers whose names merely restate the selected property, no inline type imports or inline structural type expressions, and indented multiline template literals
 - a policy stance that inline lint-disable comments are not an acceptable escape hatch for fixing violations
 
 ## Lint-disable comments are not a valid repair strategy
@@ -115,8 +138,9 @@ The important contract is simple:
 For React components, this policy is intentionally **story-first**.
 
 Every component ownership file must have a matching Storybook file, every story meta must be typed and use a
-package-relative `title`, and every exported story must be typed and include a `play` function. In practice, that makes
-Storybook the canonical artifact for component behavior:
+package-relative `title`, and every exported story must be typed and include a `play` function unless `!test` removes
+the built-in Storybook `test` tag for that story. In practice, that makes Storybook the canonical artifact for
+component behavior:
 
 - the same story layer can back CI interaction coverage
 - the same stories also act as the human visual reference for the component
@@ -127,16 +151,24 @@ component verification.
 
 ## Expected layout shape
 
-The policy enforces **role directories**, not one hardcoded feature tree.
+The policy enforces canonical role directories inside your feature tree.
 
-That means component and hook ownership files may live in different parent folders, but some roles still have strict
-placement rules:
+That means repositories can choose their feature boundaries, but component, story, hook, and test files still have
+fixed ownership locations:
 
-- story files live under sibling `stories/` directories
-- test files live under sibling `__tests__/` directories
+- component ownership `.tsx` files live under `components/`, `templates/`, or `layouts/`
+- nested subdirectories inside those component ownership areas are allowed but not required
+- non-story, non-test `.tsx` files must not render raw intrinsic JSX such as `<div>`, `<span>`, or `<p>` unless the
+  file lives inside one of those canonical component ownership areas
+- direct `className` and `style` props are only allowed on raw HTML elements in files inside those canonical component ownership areas. Custom/capitalized components must not accept `className` or `style` props in any file.
+- Storybook project support `.tsx` files under `.storybook/*.tsx` and `.storybook/**/*.tsx` are not component ownership
+  files and may use local Storybook wrapper markup
+- story files live under sibling `stories/` directories, and that area is reserved for `*.stories.tsx`, `helpers.ts[x]`, `fixtures.ts[x]`, and `fixtures/`
+- exported runtime hooks whose names start with `use` live under direct-child `hooks/` ownership files
+- test files live under sibling `__tests__/` directories, and that area is reserved for `*.test.ts[x]`, `helpers.ts[x]`, `fixtures.ts[x]`, and `fixtures/`
 - fixture entrypoints and fixture directories live under `stories/` or `__tests__/`
-- component filenames match the exported PascalCase component name in PascalCase or kebab-case form
-- hook filenames match the exported `use*` hook name in camelCase or kebab-case form
+- component filenames match the exported PascalCase component name in `ComponentName.tsx` form by default, or `component-name.tsx` when `filenameStyle: FilenameStyle.DashCase` is configured
+- hook filenames match the exported `use*` hook name in `useThing.ts[x]` form by default, or `use-thing.ts[x]` when `filenameStyle: FilenameStyle.DashCase` is configured
 - `index.ts` is reserved for pure barrel re-exports only
 - `constants.ts` is for runtime values only
 - `types.ts` is for type-only exports only
@@ -145,29 +177,63 @@ Example:
 
 ```text
 feature/
-├── AccountPanel.tsx
-├── stories/
-│   └── AccountPanel.stories.tsx
-├── useAccount.ts
-└── __tests__/
-    └── useAccount.test.ts
+├── components/
+│   ├── AccountPanel.tsx
+│   └── stories/
+│       └── AccountPanel.stories.tsx
+└── hooks/
+    ├── useAccount.ts
+    └── __tests__/
+        └── useAccount.test.ts
 ```
 
-## Semantic-fix tooling
+Minimal config:
 
-The package includes a semantic-fix CLI backed by `tsgo --lsp --stdio`.
+```ts
+import createOxlintConfig from "@alexgorbatchev/typescript-ai-policy/oxlint-config";
+
+export default createOxlintConfig();
+```
+
+With that config in place, routes, pages, feature views, and other product `.tsx` files must render imported components
+instead of raw DOM tags, and they must not pass direct `className` or `style` props. Raw intrinsic JSX and direct
+styling props stay on raw HTML elements inside canonical component ownership areas, story/test support files, or Storybook `.storybook/`
+support files. Passing `className` or `style` props to custom components is banned everywhere.
+
+In a consuming repository, use `typescript-ai-policy check` through your package manager's local binary runner to
+execute the shared formatter and linter checks against that repo.
+
+When a consuming harness supports environment injection, configure that harness to run shell commands with `AGENT=1`
+so `typescript-ai-policy check` emits agent-formatted `oxlint` output automatically for agent workflows and more
+token-efficient lint output.
+
+## CLI tooling
+
+The package includes the `typescript-ai-policy` CLI. Its `fix-semantic` command is backed by `tsgo --lsp --stdio`, and
+its `guidance` command prints authoritative repair guidance for the local `@alexgorbatchev/*` rules as a wrapped
+Markdown bullet list with bold rule names or as JSON.
 
 Package-installed usage:
 
-- `bun run typescript-ai-policy-fix-semantic -- <target-directory>` — run Oxlint with this package's policy config, collect supported diagnostics, and apply semantic fixes to the target directory.
-- `bun run typescript-ai-policy-fix-semantic -- <target-directory> --dry-run` — print the planned semantic-fix scope without mutating files.
+- `bun run typescript-ai-policy -- check` — run the package formatter and linter checks in the consuming repository. When the consuming harness is configured to inject `AGENT=1`, the `oxlint` step uses agent formatting automatically for agent workflows and more token-efficient output.
+- `bun run typescript-ai-policy -- guidance` — print the published rule guidance that the package exposes for AI agents as a wrapped Markdown bullet list with bold rule names.
+- `bun run typescript-ai-policy -- guidance --json` — print the same published rule guidance as JSON objects with `ruleName` and resolved `guidance` fields.
+- `bun run typescript-ai-policy -- fix-semantic <target-directory>` — run Oxlint with this package's policy config, collect supported diagnostics, and apply semantic fixes to the target directory.
+- `bun run typescript-ai-policy -- fix-semantic <target-directory> --dry-run` — print the planned semantic-fix scope without mutating files.
+
+The published `guidance` output is package-level repair guidance, not a repository-specific config dump. Agents should
+still inspect the consuming repository's actual `oxlint.config.ts` before applying file-specific guidance in another
+codebase.
 
 Repository-local development usage:
 
-- `bun run fix:semantic -- <target-directory>` — run the same semantic fixer from this repository checkout while developing the package itself.
+- `bun run cli -- guidance` — run the repository-local CLI entrypoint directly from TypeScript source.
+- `bun run cli -- guidance --json` — print the same repository-local guidance output as JSON.
+- `bun run cli -- fix-semantic <target-directory>` — run the repository-local CLI entrypoint for semantic fixes.
+- `bun run fix:semantic -- <target-directory>` — run the same `fix-semantic` command from this repository checkout while developing the package itself.
 
-The repository-local development command still uses Bun to execute the TypeScript source directly. The published npm
-package uses the compiled Node.js bin instead.
+The repository-local development command uses Bun to execute the TypeScript source directly. The published npm package
+also uses a compiled Bun-targeted bin.
 
 Today the framework applies three conservative semantic fixes:
 
