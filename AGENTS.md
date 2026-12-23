@@ -11,6 +11,7 @@ Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing cod
 - Run tests with owned temporary files and process cleanup: `just test` (append Bun test arguments to select files)
 - Enforce weighted package coverage and the complete runtime inventory: `just test-coverage`
 - Build published files into `dist/`: `just build`; run this before `npm pack` or `npm publish`.
+- Create an installable package commit: `just package-commit` (from a clean revision already on `origin/main`; builds, pushes the files npm would publish to the `package` branch, and prints the SHA). The owner's projects install this package as `github:alexgorbatchev/typescript-ai-policy#<sha>`, which needs no npm release. Never rewrite or delete the `package` branch: lockfiles refer to its commits. This is not a release: it needs no tag and no separate request.
 - Print agent guidance: `just run guidance` (or `just run guidance --json`); use `just run-ai` for agent mode.
 - Apply semantic fixes from source: `just fix-semantic /path/to/target`
 - Lint target project: `just lint-target /path/to/target`

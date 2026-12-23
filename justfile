@@ -50,6 +50,38 @@ test-coverage:
 build *args:
     bun run tsdown "$@"
 
+# Push the files npm would publish as a commit on the `package` branch and print its SHA, which apps install by
+package-commit: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch --quiet origin main
+    if [[ -n "$(git status --porcelain)" ]] || ! git merge-base --is-ancestor HEAD origin/main; then
+        echo "package-commit: commit the change and push it to main first" >&2
+        exit 1
+    fi
+    git_dir="$(git rev-parse --absolute-git-dir)"
+    scratch="$(mktemp -d)"
+    trap 'rm -rf "$scratch"' EXIT
+    mkdir "$scratch/files"
+    npm pack --silent --ignore-scripts --pack-destination "$scratch" >/dev/null
+    tar -xzf "$scratch"/*.tgz -C "$scratch/files" --strip-components=1
+    export GIT_INDEX_FILE="$scratch/index"
+    git -C "$scratch/files" --git-dir="$git_dir" --work-tree=. add --all --force .
+    tree="$(git write-tree)"
+    unset GIT_INDEX_FILE
+    parent="$(git ls-remote origin refs/heads/package | cut -f1)"
+    if [[ -n "$parent" ]]; then
+        git fetch --quiet origin package
+        if [[ "$(git rev-parse "$parent^{tree}")" == "$tree" ]]; then
+            echo "$parent"
+            exit 0
+        fi
+    fi
+    message="$(jq -r .version package.json) from $(git rev-parse HEAD)"
+    commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "$message")"
+    git push --quiet origin "$commit:refs/heads/package"
+    echo "$commit"
+
 # Validate the build without changing existing output
 build-check:
     bun run tsdown --no-write --no-clean
