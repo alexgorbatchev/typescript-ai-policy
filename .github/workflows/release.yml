@@ -30,7 +30,7 @@ jobs:
         with:
           just-version: 1.58.0
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-1.4.4-${{ hashFiles('bun.lock') }}
