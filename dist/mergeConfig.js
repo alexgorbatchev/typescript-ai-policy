@@ -20,4 +20,4 @@ function mergeValue(userValue, defaultValue) {
 function mergeConfig(userConfig, defaultConfig) {
 	return mergeValue(structuredClone(userConfig), defaultConfig);
 }
-export { mergeConfig as t };
+export { mergeConfig };

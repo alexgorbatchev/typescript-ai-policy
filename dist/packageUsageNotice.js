@@ -47,4 +47,4 @@ function printPackageUsageNoticeOnce(writer) {
 	(writer ?? readPackageUsageNoticeWriter())(readPackageUsageNotice());
 	Reflect.set(globalThis, PACKAGE_USAGE_NOTICE_EMITTED, true);
 }
-export { printPackageUsageNoticeOnce as t };
+export { printPackageUsageNoticeOnce };

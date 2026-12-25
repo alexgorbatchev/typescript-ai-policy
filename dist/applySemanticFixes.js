@@ -1,6 +1,6 @@
-import { createRequire } from "node:module";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -717,8 +717,7 @@ function readOperation$2(diagnostic, context) {
 	const sourceFile = readDiagnosticSourceFile(diagnostic, context);
 	const interfaceDeclaration = readNamedDeclarationFromDiagnosticLabel(sourceFile, label, ts$1.isInterfaceDeclaration);
 	if (!interfaceDeclaration) return null;
-	const symbolName = interfaceDeclaration.name.text;
-	const newName = readNormalizedInterfaceName(symbolName);
+	const newName = readNormalizedInterfaceName(interfaceDeclaration.name.text);
 	if (!newName) return null;
 	return readRenameSymbolOperation(diagnostic, sourceFile, interfaceDeclaration.name, newName);
 }

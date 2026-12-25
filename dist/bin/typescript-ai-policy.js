@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-import { t as plugin } from "../plugin.js";
-import { t as printPackageUsageNoticeOnce } from "../packageUsageNotice.js";
-import { createRequire } from "node:module";
 import { existsSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { Command, CommanderError, InvalidArgumentError } from "commander";
+import { plugin } from "../plugin.js";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { printPackageUsageNoticeOnce } from "../packageUsageNotice.js";
 // src/oxlint/readPublishedRuleGuidanceOutput.ts
 const MARKDOWN_BULLET_LINE_LENGTH = 80;
 const MARKDOWN_BULLET_PREFIX = "- ";

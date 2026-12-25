@@ -1,7 +1,7 @@
-import { $ as isTestIdAttributeName, A as isDirectChildOfAnyDirectory, B as isInFixturesArea, C as getPathSegments, D as isAllowedFixturesImportPath, E as hasPathSegment, F as isFixtureLikeName, G as isNestedClassNode, H as isInStoriesSubtree, I as isFixturesBarrelFile, J as isPascalCase, K as isNestedFunctionNode, L as isFixturesFile, M as isFactoryFunctionName, N as isFixtureConstName, O as isAllowedFixturesReExportPath, P as isFixtureConsumerFile, Q as isTestFile, R as isFixturesReExportPath, S as getFilenameWithoutExtension, T as hasBaseName, U as isInTestsDirectory, V as isInStoriesDirectory, W as isIntrinsicElementName, X as isStoryOrTestTsxFile, Y as isReactClientEntrypoint, Z as isStrictAreaAllowedSupportFile, _ as COMPONENT_OWNERSHIP_SUPPORT_FILES, _t as unwrapExpression, a as isHookOwnershipFileStem, at as readJsxAttributeName, b as getComponentNameFromAncestors, c as readExpectedHookNameFromFileStem, ct as readNearestPackageName, dt as readPathFromFirstMatchingDirectory, et as isTestsDirectoryPath, f as readHookExportPattern, ft as readPathFromStoriesDirectory, g as COMPONENT_OWNERSHIP_DIRECTORY_NAMES, gt as readRootPathBeforeDirectory, ht as readProgramReportNode, it as readDefaultExportName, j as isExemptSupportBasename, k as isAstNode, l as readFilenameStyle, lt as readPackageRelativePath, mt as readPatternIdentifierNames, nt as readChildNodes, o as readComponentFilePattern, ot as readLiteralStringValue, p as readHookFilePattern, pt as readPathFromTestsDirectory, q as isNullLiteral, r as filenameStyleRuleSchema, rt as readDeclarationIdentifierNames, s as readExpectedComponentNameFromFileStem, st as readMultipartComponentRootName, tt as isTypeDeclaration, ut as readPathFromDirectory, v as findDescendantFilePath, vt as unwrapTypeScriptExpression, w as getStorySourceBaseName, x as getExtension, y as getBaseName, z as isInComponentOwnershipDirectory } from "./filenameStyle.js";
-import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
-import { existsSync, statSync } from "node:fs";
+import { COMPONENT_OWNERSHIP_DIRECTORY_NAMES, COMPONENT_OWNERSHIP_SUPPORT_FILES, filenameStyleRuleSchema, findDescendantFilePath, getBaseName, getComponentNameFromAncestors, getExtension, getFilenameWithoutExtension, getPathSegments, getStorySourceBaseName, hasBaseName, hasPathSegment, isAllowedFixturesImportPath, isAllowedFixturesReExportPath, isAstNode, isDirectChildOfAnyDirectory, isExemptSupportBasename, isFactoryFunctionName, isFixtureConstName, isFixtureConsumerFile, isFixtureLikeName, isFixturesBarrelFile, isFixturesFile, isFixturesReExportPath, isHookOwnershipFileStem, isInComponentOwnershipDirectory, isInFixturesArea, isInStoriesDirectory, isInStoriesSubtree, isInTestsDirectory, isIntrinsicElementName, isNestedClassNode, isNestedFunctionNode, isNullLiteral, isPascalCase, isReactClientEntrypoint, isStoryOrTestTsxFile, isStrictAreaAllowedSupportFile, isTestFile, isTestIdAttributeName, isTestsDirectoryPath, isTypeDeclaration, readChildNodes, readComponentFilePattern, readDeclarationIdentifierNames, readDefaultExportName, readExpectedComponentNameFromFileStem, readExpectedHookNameFromFileStem, readFilenameStyle, readHookExportPattern, readHookFilePattern, readJsxAttributeName, readLiteralStringValue, readMultipartComponentRootName, readNearestPackageName, readPackageRelativePath, readPathFromDirectory, readPathFromFirstMatchingDirectory, readPathFromStoriesDirectory, readPathFromTestsDirectory, readPatternIdentifierNames, readProgramReportNode, readRootPathBeforeDirectory, unwrapExpression, unwrapTypeScriptExpression } from "./filenameStyle.js";
 import { dirname, join } from "node:path";
+import { existsSync, statSync } from "node:fs";
+import { printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 // src/oxlint/rules/testid-naming-convention.ts
 const testIdNamingConventionRule = {
 	meta: {
@@ -1197,8 +1197,7 @@ const noDirectInterfaceToTypeAssignmentRule = {
 		return { TSTypeAliasDeclaration(node) {
 			if (node.typeAnnotation.type !== "TSTypeReference") return;
 			if (node.typeAnnotation.typeName.type !== "Identifier") return;
-			const referencedName = node.typeAnnotation.typeName.name;
-			if (isInterfaceName(referencedName)) context.report({
+			if (isInterfaceName(node.typeAnnotation.typeName.name)) context.report({
 				node: node.id,
 				messageId: "unexpectedDirectInterfaceAssignment"
 			});
@@ -2028,8 +2027,7 @@ function isExpressionPropertyValue(value) {
 	switch (value.type) {
 		case "ArrayPattern":
 		case "AssignmentPattern":
-		case "ObjectPattern":
-		case "TSEmptyBodyFunctionExpression": return false;
+		case "ObjectPattern": return false;
 		default: return true;
 	}
 }
@@ -3451,4 +3449,4 @@ const plugin = new Proxy({
 	printPackageUsageNoticeOnce();
 	return Reflect.get(target, property, receiver);
 } });
-export { plugin as t };
+export { plugin };

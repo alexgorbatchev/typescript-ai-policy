@@ -1,8 +1,8 @@
-import { d as readFilenameStyleLabels, h as COMPONENT_OWNERSHIP_DIRECTORY_GLOBS, i as isFilenameStyle, m as readHookOwnershipFileGlobs, t as DEFAULT_FILENAME_STYLE, u as readFilenameStyleLabel } from "./filenameStyle.js";
-import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
-import { t as mergeConfig } from "./mergeConfig.js";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "oxlint";
+import { mergeConfig } from "./mergeConfig.js";
+import { printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
+import { COMPONENT_OWNERSHIP_DIRECTORY_GLOBS, DEFAULT_FILENAME_STYLE, isFilenameStyle, readFilenameStyleLabel, readFilenameStyleLabels, readHookOwnershipFileGlobs } from "./filenameStyle.js";
 // src/oxlint/assertNoRuleCollisions.ts
 function readRuleNames(config) {
 	const ruleNames = /* @__PURE__ */ new Set();
@@ -291,4 +291,4 @@ function createOxlintConfig(input) {
 	assertNoRuleCollisions(userConfig, defaultOxlintConfig);
 	return defineConfig(mergeConfig(userConfig, defaultOxlintConfig));
 }
-export { createOxlintConfig as t };
+export { createOxlintConfig };

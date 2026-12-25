@@ -1,6 +1,6 @@
-import { t as printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
-import { t as mergeConfig } from "./mergeConfig.js";
 import { defineConfig } from "oxfmt";
+import { mergeConfig } from "./mergeConfig.js";
+import { printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 // src/oxfmt/createOxfmtConfig.ts
 const DEFAULT_OXFMT_CONFIG = defineConfig({
 	printWidth: 120,
