@@ -50,20 +50,20 @@
     }
   },
   "devDependencies": {
-    "@alexgorbatchev/dedent-string": "github:alexgorbatchev/dedent-string#ce3246fa8b9735089dd4b59578bee4508019cfe3",
-    "@types/bun": "^1.4.4",
-    "@typescript-eslint/rule-tester": "^8.72.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@alexgorbatchev/dedent-string": "github:alexgorbatchev/dedent-string#f163ee0626de4493b280a79e11598a05abc9e5dd",
+    "@types/bun": "~1.4.5",
+    "@typescript-eslint/rule-tester": "^8.77.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "execa": "10.2.1",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "ts-unused": "github:alexgorbatchev/ts-unused#1e1721f6368dafa6208e96efd10f59a23bab1e0b",
-    "tsdown": "0.23.2",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "ts-unused": "github:alexgorbatchev/ts-unused#a1a920fc1ba8cdc77656dc187b84445ca8e392fb",
+    "tsdown": "0.23.12",
+    "typescript": "^6.0.3"
   },
   "dependencies": {
-    "commander": "^15.0.0",
-    "minimatch": "^10.2.6",
-    "package-manager-detector": "^1.9.0"
+    "commander": "^15.1.0",
+    "minimatch": "^11.0.23",
+    "package-manager-detector": "^1.10.0"
   }
 }

@@ -104,7 +104,6 @@ function isExpressionPropertyValue(value: TSESTree.Property["value"]): value is 
     case "ArrayPattern":
     case "AssignmentPattern":
     case "ObjectPattern":
-    case "TSEmptyBodyFunctionExpression":
       return false;
     default:
       return true;
