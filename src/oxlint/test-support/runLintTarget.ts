@@ -11,7 +11,7 @@ export type LintTargetIssue = {
 };
 
 export type LintTargetResult = {
-  exitCode: number;
+  exitCode: number | null;
   header: {
     configPath: string;
     targetPath: string;

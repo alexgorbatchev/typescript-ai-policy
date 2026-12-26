@@ -4,7 +4,7 @@ Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing cod
 
 ## Shared commands
 
-- Prerequisites: Bun 1.4.4, Node 24 and just 1.58.0.
+- Prerequisites: Bun 1.5.0, Node 24 and just 1.60.0.
 - Install locked dependencies: `just setup`
 - Check formatting, lint, types, unused code, build and coverage without changing source or retaining output: `just check`
 - Apply formatting: `just fmt`; apply lint fixes and formatting: `just fix`

@@ -25,16 +25,16 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
 
       - uses: extractions/setup-just@v4
         with:
-          just-version: 1.58.0
+          just-version: 1.60.0
 
       - uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
-          key: bun-${{ runner.os }}-1.4.4-${{ hashFiles('bun.lock') }}
+          key: bun-${{ runner.os }}-1.5.0-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         run: just setup
