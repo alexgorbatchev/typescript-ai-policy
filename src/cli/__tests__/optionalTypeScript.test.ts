@@ -30,15 +30,8 @@ beforeAll(async () => {
     'import createOxfmtConfig from "@alexgorbatchev/typescript-ai-policy/oxfmt-config";\n\nexport default createOxfmtConfig();\n',
   );
 
-  for (const dependency of ["commander", "minimatch", "package-manager-detector", "oxfmt", "oxlint"]) {
+  for (const dependency of ["commander", "minimatch", "package-manager-detector"]) {
     await symlink(join(repositoryPath, "node_modules", dependency), join(consumerPath, "node_modules", dependency));
-  }
-  await mkdir(join(consumerPath, "node_modules/.bin"));
-  for (const executable of ["oxfmt", "oxlint"]) {
-    await symlink(
-      join(repositoryPath, "node_modules/.bin", executable),
-      join(consumerPath, "node_modules/.bin", executable),
-    );
   }
   cliPath = join(policyPath, "dist/bin/typescript-ai-policy.js");
 });
@@ -62,6 +55,40 @@ it.each([{ args: ["--help"] }, { args: ["fix-semantic", "--help"] }, { args: ["c
     expect(runCli(args)).toMatchObject({ exitCode: 0 });
   },
 );
+
+it("lints, format checks and type checks a consumer that has no oxlint or oxfmt package", async () => {
+  const require = createRequire(cliPath);
+  expect(() => require.resolve("oxlint/package.json")).toThrow();
+  expect(() => require.resolve("oxfmt/package.json")).toThrow();
+  await Bun.write(
+    join(consumerPath, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: { module: "NodeNext", noEmit: true, strict: true, types: [] },
+      files: ["example.ts", "oxfmt.config.ts", "oxlint.config.ts"],
+    }),
+  );
+  const runBun = (args: readonly string[]) => Bun.spawnSync([process.execPath, ...args], { cwd: consumerPath });
+
+  try {
+    for (const args of [
+      ["lint", "--no-script", "--deny-warnings", "example.ts"],
+      ["fmt", "--no-script", "--check", "example.ts", "oxfmt.config.ts"],
+      ["check", "--no-script"],
+    ]) {
+      const result = runBun(args);
+      expect({ args, exitCode: result.exitCode, stderr: result.stderr.toString() }).toMatchObject({ exitCode: 0 });
+    }
+
+    await Bun.write(join(consumerPath, "broken.ts"), "export interface Broken { id: string }\n");
+    const lint = runBun(["lint", "--no-script", "--format", "json", "broken.ts"]);
+    expect(lint.exitCode).toBe(1);
+    expect(lint.stdout.toString()).toContain("@alexgorbatchev(interface-naming-convention)");
+    expect(runBun(["fmt", "--no-script", "--check", "broken.ts"]).exitCode).toBe(1);
+  } finally {
+    await rm(join(consumerPath, "broken.ts"), { force: true });
+    await rm(join(consumerPath, "tsconfig.json"), { force: true });
+  }
+});
 
 it("reports missing compiler dependencies only when semantic fixes are requested", () => {
   const require = createRequire(cliPath);

@@ -20,7 +20,7 @@ export type LintTargetResult = {
   rawOutput: string;
 };
 
-type OxlintJsonDiagnostic = {
+type LintJsonDiagnostic = {
   code: string;
   filename: string;
   labels: Array<{
@@ -33,8 +33,8 @@ type OxlintJsonDiagnostic = {
   severity: string;
 };
 
-type OxlintJsonOutput = {
-  diagnostics: OxlintJsonDiagnostic[];
+type LintJsonOutput = {
+  diagnostics: LintJsonDiagnostic[];
 };
 
 type SplitLintTargetOutputResult = {
@@ -45,7 +45,6 @@ type SplitLintTargetOutputResult = {
 const OUTPUT_TEXT_DECODER = new TextDecoder();
 const REPOSITORY_ROOT_PATH = resolve(import.meta.dir, "../../..");
 const LINT_TARGET_SCRIPT_PATH = join(REPOSITORY_ROOT_PATH, "scripts", "lint-target.sh");
-const OXLINT_BINARY_PATH = join(REPOSITORY_ROOT_PATH, "node_modules", ".bin", "oxlint");
 
 function decodeProcessOutput(output: Uint8Array): string {
   return OUTPUT_TEXT_DECODER.decode(output).replace(/\r\n/gu, "\n");
@@ -80,7 +79,7 @@ function normalizeLintTargetPath(path: string, fixtureRepositoryPath: string): s
 function splitLintTargetOutput(output: string): SplitLintTargetOutputResult {
   const jsonStartIndex = output.indexOf("{");
   if (jsonStartIndex === -1) {
-    throw new Error(`Could not find Oxlint JSON output in lint-target output:\n${output}`);
+    throw new Error(`Could not find lint JSON output in lint-target output:\n${output}`);
   }
 
   const headerText = output.slice(0, jsonStartIndex).trimEnd();
@@ -104,8 +103,8 @@ function readHeaderValue(headerLine: string, key: string): string {
   return headerLine.slice(expectedPrefix.length);
 }
 
-function readIssues(oxlintJsonOutput: OxlintJsonOutput): LintTargetIssue[] {
-  return oxlintJsonOutput.diagnostics.map((diagnostic) => ({
+function readIssues(lintJsonOutput: LintJsonOutput): LintTargetIssue[] {
+  return lintJsonOutput.diagnostics.map((diagnostic) => ({
     column: diagnostic.labels[0]?.span.column ?? null,
     filePath: diagnostic.filename,
     line: diagnostic.labels[0]?.span.line ?? null,
@@ -130,12 +129,12 @@ export function runLintTarget(fixtureRepositoryPath: string): LintTargetResult {
   const rawOutput = normalizeLintTargetOutput(joinProcessOutputs(stdout, stderr), fixtureRepositoryPath);
   const normalizedStdout = normalizeLintTargetOutput(stdout, fixtureRepositoryPath);
   const { headerLines, jsonText } = splitLintTargetOutput(normalizedStdout);
-  let oxlintJsonOutput: OxlintJsonOutput;
+  let lintJsonOutput: LintJsonOutput;
 
   try {
-    oxlintJsonOutput = JSON.parse(jsonText) as OxlintJsonOutput;
+    lintJsonOutput = JSON.parse(jsonText) as LintJsonOutput;
   } catch {
-    throw new Error(`Could not parse Oxlint JSON output from lint-target output:\n${rawOutput}`);
+    throw new Error(`Could not parse lint JSON output from lint-target output:\n${rawOutput}`);
   }
 
   return {
@@ -144,7 +143,7 @@ export function runLintTarget(fixtureRepositoryPath: string): LintTargetResult {
       configPath: readHeaderValue(headerLines[1], "config"),
       targetPath: readHeaderValue(headerLines[2], "target"),
     },
-    issues: readIssues(oxlintJsonOutput),
+    issues: readIssues(lintJsonOutput),
     rawOutput,
   };
 }
@@ -152,7 +151,17 @@ export function runLintTarget(fixtureRepositoryPath: string): LintTargetResult {
 export function runLintTargetWithConfigPath(fixtureRepositoryPath: string, configPath: string): LintTargetResult {
   using runtime = mkdtempDisposableSync(join(fixtureRepositoryPath, ".git", "lint-runtime-"));
   const lintTargetProcess = Bun.spawnSync({
-    cmd: [OXLINT_BINARY_PATH, "--config", configPath, "--disable-nested-config", "--format", "json", "."],
+    cmd: [
+      process.execPath,
+      "lint",
+      "--no-script",
+      "--config",
+      configPath,
+      "--disable-nested-config",
+      "--format",
+      "json",
+      ".",
+    ],
     cwd: fixtureRepositoryPath,
     env: { ...process.env, TMPDIR: runtime.path, NODE_COMPILE_CACHE: join(runtime.path, "node-compile-cache") },
     stderr: "pipe",
@@ -164,15 +173,15 @@ export function runLintTargetWithConfigPath(fixtureRepositoryPath: string, confi
   const rawOutput = normalizeLintTargetOutput(joinProcessOutputs(stdout, stderr), fixtureRepositoryPath);
   const normalizedStdout = normalizeLintTargetOutput(stdout, fixtureRepositoryPath);
   if (normalizedStdout.length === 0) {
-    throw new Error(`Could not find Oxlint JSON output in direct-config lint-target output:\n${rawOutput}`);
+    throw new Error(`Could not find lint JSON output in direct-config lint-target output:\n${rawOutput}`);
   }
 
-  let oxlintJsonOutput: OxlintJsonOutput;
+  let lintJsonOutput: LintJsonOutput;
 
   try {
-    oxlintJsonOutput = JSON.parse(normalizedStdout) as OxlintJsonOutput;
+    lintJsonOutput = JSON.parse(normalizedStdout) as LintJsonOutput;
   } catch {
-    throw new Error(`Could not parse Oxlint JSON output in direct-config lint-target output:\n${rawOutput}`);
+    throw new Error(`Could not parse lint JSON output in direct-config lint-target output:\n${rawOutput}`);
   }
 
   return {
@@ -181,7 +190,7 @@ export function runLintTargetWithConfigPath(fixtureRepositoryPath: string, confi
       configPath: normalizeLintTargetPath(configPath, fixtureRepositoryPath),
       targetPath: "<fixture-root>",
     },
-    issues: readIssues(oxlintJsonOutput),
+    issues: readIssues(lintJsonOutput),
     rawOutput,
   };
 }

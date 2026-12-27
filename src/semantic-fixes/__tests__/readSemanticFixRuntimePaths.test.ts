@@ -15,8 +15,8 @@ it("resolves runtime paths from the installed package layout instead of the curr
     process.chdir(tempDirectoryPath);
 
     expect(readSemanticFixRuntimePaths()).toEqual({
-      oxlintConfigPath: resolve(repositoryRootPath, "src/oxlint/oxlint.config.ts"),
-      oxlintExecutablePath: resolve(repositoryRootPath, "node_modules/oxlint/bin/oxlint"),
+      lintConfigPath: resolve(repositoryRootPath, "src/oxlint/oxlint.config.ts"),
+      bunExecutablePath: process.execPath,
       tscExecutablePath: resolve(repositoryRootPath, "node_modules/@typescript/native/bin/tsc"),
     });
   } finally {

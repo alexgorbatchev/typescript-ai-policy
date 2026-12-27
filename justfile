@@ -17,23 +17,23 @@ run-ai *args:
     AGENT=1 bun src/cli/cli.ts "$@"
 
 fmt:
-    bun scripts/runCheckoutTool.ts oxfmt
+    bun scripts/runCheckoutTool.ts fmt
     just --fmt
 
 fmt-check:
     just --fmt --check
-    bun scripts/runCheckoutTool.ts oxfmt --check
+    bun scripts/runCheckoutTool.ts fmt --check
 
 lint:
-    bun scripts/runCheckoutTool.ts oxlint --deny-warnings
+    bun scripts/runCheckoutTool.ts lint --deny-warnings
 
 fix:
-    bun scripts/runCheckoutTool.ts oxlint --fix
+    bun scripts/runCheckoutTool.ts lint --fix
     just --fmt
-    bun scripts/runCheckoutTool.ts oxfmt
+    bun scripts/runCheckoutTool.ts fmt
 
 typecheck:
-    bun run tsc --noEmit
+    bun check --no-script
 
 unused:
     bun run --bun ts-unused check tsconfig.json

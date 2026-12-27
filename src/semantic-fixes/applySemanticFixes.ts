@@ -4,18 +4,18 @@ import { createTscLspSemanticFixBackend } from "./backends/tsc-lsp/createTscLspS
 import { createInterfaceNamingConventionSemanticFixProvider } from "./providers/createInterfaceNamingConventionSemanticFixProvider.ts";
 import { createNoIPrefixedTypeAliasesSemanticFixProvider } from "./providers/createNoIPrefixedTypeAliasesSemanticFixProvider.ts";
 import { createTestFileLocationConventionSemanticFixProvider } from "./providers/createTestFileLocationConventionSemanticFixProvider.ts";
-import { runOxlintJson } from "./runOxlintJson.ts";
+import { runLintJson } from "./runLintJson.ts";
 import type {
   ApplySemanticFixesOptions,
   ApplySemanticFixesProgressEvent,
   ApplySemanticFixesResult,
-  OxlintDiagnostic,
+  LintDiagnostic,
   SemanticFixOperation,
   SemanticFixPlan,
   SkippedDiagnostic,
 } from "./types.ts";
 
-function readAbsoluteDiagnosticFilePath(targetDirectoryPath: string, diagnostic: OxlintDiagnostic): string {
+function readAbsoluteDiagnosticFilePath(targetDirectoryPath: string, diagnostic: LintDiagnostic): string {
   if (isAbsolute(diagnostic.filename)) {
     return diagnostic.filename;
   }
@@ -25,7 +25,7 @@ function readAbsoluteDiagnosticFilePath(targetDirectoryPath: string, diagnostic:
 
 function readSkippedDiagnostic(
   targetDirectoryPath: string,
-  diagnostic: OxlintDiagnostic,
+  diagnostic: LintDiagnostic,
   reason: string,
 ): SkippedDiagnostic {
   return {
@@ -121,13 +121,13 @@ export async function applySemanticFixes(options: ApplySemanticFixesOptions): Pr
 
   try {
     reportProgress({
-      kind: "running-oxlint",
+      kind: "running-lint",
       targetDirectoryPath: options.targetDirectoryPath,
     });
 
-    const diagnostics = await runOxlintJson({
-      oxlintConfigPath: options.oxlintConfigPath,
-      oxlintExecutablePath: options.oxlintExecutablePath,
+    const diagnostics = await runLintJson({
+      lintConfigPath: options.lintConfigPath,
+      bunExecutablePath: options.bunExecutablePath,
       targetDirectoryPath: options.targetDirectoryPath,
     });
 

@@ -38,10 +38,10 @@ export async function createCheckoutFixture(): Promise<DisposableTempDir> {
       await Bun.write(join(root, file), Bun.file(resolve(file)));
     }
     await symlink(resolve("node_modules"), join(root, "node_modules"), "dir");
-    const formatted = await runTestCommand(
-      [process.execPath, resolve("node_modules/oxfmt/bin/oxfmt"), "--write", "."],
-      { cwd: root, timeout: 10000 },
-    );
+    const formatted = await runTestCommand([process.execPath, "fmt", "--no-script", "."], {
+      cwd: root,
+      timeout: 10000,
+    });
     assert.equal(formatted.exitCode, 0, formatted.stderr ?? "Fixture formatting failed");
     await runFixtureGit(root, ["add", "."]);
     const foreign = join(root, ".workspaces", "independent checkout");

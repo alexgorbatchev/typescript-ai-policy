@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, type OxlintConfig } from "oxlint";
 import { mergeConfig } from "../shared/mergeConfig.ts";
 import { printPackageUsageNoticeOnce } from "../shared/packageUsageNotice.ts";
 import { assertNoRuleCollisions } from "./assertNoRuleCollisions.ts";
@@ -11,9 +10,19 @@ import {
   readFilenameStyleLabel,
   readFilenameStyleLabels,
 } from "./filenameStyle.ts";
+import type { OxlintConfig } from "./types.ts";
 import { COMPONENT_OWNERSHIP_DIRECTORY_GLOBS } from "./rules/helpers.ts";
 
 export { FilenameStyle } from "./filenameStyle.ts";
+export type {
+  OxlintConfig,
+  OxlintJsPluginAlias,
+  OxlintOptions,
+  OxlintOverride,
+  OxlintRule,
+  OxlintRules,
+  OxlintRuleSeverity,
+} from "./types.ts";
 
 export type OxlintConfigCallback = () => OxlintConfig;
 
@@ -60,7 +69,7 @@ function readUserConfigFromCallback(callback: OxlintConfigCallback): OxlintConfi
     throw new Error("createOxlintConfig callback must return a config object.");
   }
 
-  return defineConfig(userConfig);
+  return userConfig;
 }
 
 function readJsPluginSpecifier(): string {
@@ -80,7 +89,7 @@ function readJsPluginSpecifier(): string {
 function readDefaultOxlintConfig(filenameStyle: FilenameStyle): OxlintConfig {
   const filenameStyleLabel = readFilenameStyleLabel(filenameStyle);
 
-  return defineConfig({
+  return {
     ignorePatterns: [
       ".tmp",
       "**/.tmp",
@@ -308,14 +317,14 @@ function readDefaultOxlintConfig(filenameStyle: FilenameStyle): OxlintConfig {
         },
       },
     ],
-  });
+  };
 }
 
 function readResolvedCreateOxlintConfigInput(input?: CreateOxlintConfigArgument): ResolvedCreateOxlintConfigInput {
   if (!input) {
     return {
       filenameStyle: DEFAULT_FILENAME_STYLE,
-      userConfig: defineConfig({}),
+      userConfig: {},
     };
   }
 
@@ -334,7 +343,7 @@ function readResolvedCreateOxlintConfigInput(input?: CreateOxlintConfigArgument)
 
   return {
     filenameStyle: readConfiguredFilenameStyle(filenameStyle),
-    userConfig: defineConfig(userConfig),
+    userConfig,
   };
 }
 
@@ -348,5 +357,5 @@ export default function createOxlintConfig(input?: CreateOxlintConfigArgument): 
 
   assertNoRuleCollisions(userConfig, defaultOxlintConfig);
 
-  return defineConfig(mergeConfig(userConfig, defaultOxlintConfig));
+  return mergeConfig(userConfig, defaultOxlintConfig);
 }

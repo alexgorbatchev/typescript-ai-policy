@@ -1,4 +1,4 @@
-import type { OxlintConfig } from "oxlint";
+import type { OxlintConfig } from "./types.ts";
 
 function readRuleNames(config: OxlintConfig): Set<string> {
   const ruleNames = new Set<string>();

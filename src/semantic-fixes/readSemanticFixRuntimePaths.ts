@@ -3,8 +3,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export type SemanticFixRuntimePaths = {
-  oxlintConfigPath: string;
-  oxlintExecutablePath: string;
+  lintConfigPath: string;
+  bunExecutablePath: string;
   tscExecutablePath: string;
 };
 
@@ -20,10 +20,6 @@ function readInstalledPackageRootPath(packageName: string, resolutionFailureMess
 }
 
 export function readSemanticFixRuntimePaths(): SemanticFixRuntimePaths {
-  const oxlintPackageRootPath = readInstalledPackageRootPath(
-    "oxlint",
-    'Missing peer dependency "oxlint". Install oxlint in the consuming project so the semantic-fix CLI can run repository policy checks.',
-  );
   let tscPackageRootPath: string;
   try {
     tscPackageRootPath = readInstalledPackageRootPath("@typescript/native", "");
@@ -35,7 +31,7 @@ export function readSemanticFixRuntimePaths(): SemanticFixRuntimePaths {
   }
 
   return {
-    oxlintConfigPath: fileURLToPath(
+    lintConfigPath: fileURLToPath(
       new URL(
         import.meta.url.endsWith("/readSemanticFixRuntimePaths.ts")
           ? "../oxlint/oxlint.config.ts"
@@ -43,7 +39,7 @@ export function readSemanticFixRuntimePaths(): SemanticFixRuntimePaths {
         import.meta.url,
       ),
     ),
-    oxlintExecutablePath: resolve(oxlintPackageRootPath, "bin/oxlint"),
+    bunExecutablePath: process.execPath,
     tscExecutablePath: resolve(tscPackageRootPath, "bin/tsc"),
   };
 }

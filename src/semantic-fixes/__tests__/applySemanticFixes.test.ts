@@ -32,8 +32,8 @@ async function createProject(projectFiles: readonly ProjectFile[]): Promise<stri
 
 function readOptions(targetDirectoryPath: string) {
   return {
-    oxlintConfigPath: resolve(process.cwd(), "src/oxlint/oxlint.config.ts"),
-    oxlintExecutablePath: resolve(process.cwd(), "node_modules/.bin/oxlint"),
+    lintConfigPath: resolve(process.cwd(), "src/oxlint/oxlint.config.ts"),
+    bunExecutablePath: process.execPath,
     targetDirectoryPath,
     tscExecutablePath: resolve(process.cwd(), "node_modules/.bin/tsc"),
   };
@@ -244,7 +244,7 @@ it("reports progress while planning and applying semantic fixes", async () => {
 
     expect(progressEvents).toEqual([
       {
-        kind: "running-oxlint",
+        kind: "running-lint",
         targetDirectoryPath: projectPath,
       },
       {

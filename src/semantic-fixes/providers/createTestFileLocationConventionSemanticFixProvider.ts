@@ -1,5 +1,5 @@
 import { basename, dirname, join } from "node:path";
-import type { OxlintDiagnostic, MoveFileOperation, SemanticFixProvider, SemanticFixContext } from "../types.ts";
+import type { LintDiagnostic, MoveFileOperation, SemanticFixProvider, SemanticFixContext } from "../types.ts";
 import { readAbsoluteDiagnosticFilePath } from "./helpers.ts";
 
 const REQUIRED_TEST_FILE_NAME_PATTERN = /\.test\.tsx?$/u;
@@ -9,7 +9,7 @@ function isInTestsDirectory(filePath: string): boolean {
   return TESTS_DIRECTORY_PATH_PATTERN.test(filePath.replaceAll("\\", "/"));
 }
 
-function readOperation(diagnostic: OxlintDiagnostic, context: SemanticFixContext): MoveFileOperation | null {
+function readOperation(diagnostic: LintDiagnostic, context: SemanticFixContext): MoveFileOperation | null {
   const filePath = readAbsoluteDiagnosticFilePath(diagnostic, context);
   const baseName = basename(filePath);
   if (!REQUIRED_TEST_FILE_NAME_PATTERN.test(baseName) || isInTestsDirectory(filePath)) {

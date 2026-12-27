@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import type { Identifier, Node, SourceFile } from "typescript";
 import { readTypeScriptModule } from "../readTypeScriptModule.ts";
-import type { OxlintDiagnostic, SemanticFixContext, SymbolRenameOperation } from "../types.ts";
+import type { LintDiagnostic, SemanticFixContext, SymbolRenameOperation } from "../types.ts";
 
 const ts = readTypeScriptModule();
 
@@ -14,7 +14,7 @@ type NamedDeclarationMatcher<TDeclaration extends NamedDeclarationWithIdentifier
   node: Node,
 ) => node is TDeclaration;
 
-export function readAbsoluteDiagnosticFilePath(diagnostic: OxlintDiagnostic, context: SemanticFixContext): string {
+export function readAbsoluteDiagnosticFilePath(diagnostic: LintDiagnostic, context: SemanticFixContext): string {
   if (isAbsolute(diagnostic.filename)) {
     return diagnostic.filename;
   }
@@ -22,7 +22,7 @@ export function readAbsoluteDiagnosticFilePath(diagnostic: OxlintDiagnostic, con
   return resolve(context.targetDirectoryPath, diagnostic.filename);
 }
 
-export function readDiagnosticSourceFile(diagnostic: OxlintDiagnostic, context: SemanticFixContext): SourceFile {
+export function readDiagnosticSourceFile(diagnostic: LintDiagnostic, context: SemanticFixContext): SourceFile {
   const filePath = readAbsoluteDiagnosticFilePath(diagnostic, context);
   const content = readFileSync(filePath, "utf8");
 
@@ -69,7 +69,7 @@ export function readNamedDeclarationAtOffset<TDeclaration extends NamedDeclarati
 
 export function readNamedDeclarationFromDiagnosticLabel<TDeclaration extends NamedDeclarationWithIdentifier>(
   sourceFile: SourceFile,
-  label: OxlintDiagnostic["labels"][number],
+  label: LintDiagnostic["labels"][number],
   isMatchingDeclaration: NamedDeclarationMatcher<TDeclaration>,
 ): TDeclaration | null {
   const declarationAtReportedOffset = readNamedDeclarationAtOffset(
@@ -90,7 +90,7 @@ export function readNamedDeclarationFromDiagnosticLabel<TDeclaration extends Nam
 }
 
 export function readRenameSymbolOperation(
-  diagnostic: OxlintDiagnostic,
+  diagnostic: LintDiagnostic,
   sourceFile: SourceFile,
   declarationName: Identifier,
   newName: string,

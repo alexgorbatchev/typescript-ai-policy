@@ -3,9 +3,9 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: ./scripts/lint-target.sh <target-directory> [oxlint-args...]
+Usage: ./scripts/lint-target.sh <target-directory> [lint-args...]
 
-Run this repository's current Oxlint policy against another project's directory.
+Run this repository's current lint policy against another project's directory.
 
 Example:
   ./scripts/lint-target.sh /Users/alex/development/projects/date-maker
@@ -26,7 +26,6 @@ fi
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd -- "$script_dir/.." && pwd)"
 config_path="$repo_dir/src/oxlint/oxlint.config.ts"
-oxlint_bin="$repo_dir/node_modules/.bin/oxlint"
 target_dir="$1"
 shift
 
@@ -37,12 +36,6 @@ fi
 
 if [[ ! -f "$config_path" ]]; then
   echo "error: config file does not exist: $config_path" >&2
-  exit 1
-fi
-
-if [[ ! -x "$oxlint_bin" ]]; then
-  echo "error: oxlint binary is not executable: $oxlint_bin" >&2
-  echo "Run 'bun install' in $repo_dir first." >&2
   exit 1
 fi
 
@@ -61,20 +54,20 @@ else
   resolved_config_path="$config_path"
 fi
 
-echo "==> oxlint"
+echo "==> bun lint"
 echo "config: $config_label"
 echo "target: $target_dir"
 
 (
   cd -- "$target_dir"
   if [[ -n "$resolved_config_path" ]]; then
-    "$oxlint_bin" \
+    bun lint --no-script \
       --config "$resolved_config_path" \
       --disable-nested-config \
       "$@" \
       .
   else
-    "$oxlint_bin" \
+    bun lint --no-script \
       "$@" \
       .
   fi

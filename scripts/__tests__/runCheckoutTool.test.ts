@@ -30,7 +30,7 @@ test.each(["tracked.ts", "new dir/new file.ts", "tracked-ignored.ts"])(
     await Bun.write(join(fixture.path, file), "debugger;\n");
     const before = await snapshotFiles(fixture.path);
     const result = await runTestCommand(
-      [process.execPath, "scripts/runCheckoutTool.ts", "oxlint", "--deny-warnings", "--format=json"],
+      [process.execPath, "scripts/runCheckoutTool.ts", "lint", "--deny-warnings", "--format=json"],
       { cwd: fixture.path, timeout: 20000 },
     );
     const output = JSON.parse(result.stdout ?? "");
@@ -54,12 +54,12 @@ test.each([
   {
     recipe: "fmt",
     stderr:
-      "bun scripts/runCheckoutTool.ts oxfmt\nSymbolic links are unsupported in checkout checks: justfile\nerror: recipe `fmt` failed on line 20 with exit code 1\n",
+      "bun scripts/runCheckoutTool.ts fmt\nSymbolic links are unsupported in checkout checks: justfile\nerror: recipe `fmt` failed on line 20 with exit code 1\n",
   },
   {
     recipe: "fix",
     stderr:
-      "bun scripts/runCheckoutTool.ts oxlint --fix\nSymbolic links are unsupported in checkout checks: justfile\nerror: recipe `fix` failed on line 31 with exit code 1\n",
+      "bun scripts/runCheckoutTool.ts lint --fix\nSymbolic links are unsupported in checkout checks: justfile\nerror: recipe `fix` failed on line 31 with exit code 1\n",
   },
 ])(
   "real $recipe recipe rejects a symbolic-link justfile before formatting its external target",
@@ -130,7 +130,7 @@ test("real fix recipe applies owning lint fixes and formatting without modifying
 test.each([{ args: [] }, { args: ["eslint"] }])(
   "rejects unsupported checkout tool arguments $args",
   async ({ args }) => {
-    await expect(runCheckoutTool(TEST_ROOT, args)).rejects.toThrow("Expected the oxlint or oxfmt checkout tool");
+    await expect(runCheckoutTool(TEST_ROOT, args)).rejects.toThrow("Expected the lint or fmt checkout tool");
   },
 );
 
@@ -138,7 +138,7 @@ test("fails an empty checkout before a tool can fall back to traversing its dire
   await using directory = await mkdtempDisposable(join(TEST_ROOT, "empty-checkout-"));
   await initializeGit(directory.path);
 
-  await expect(runCheckoutTool(directory.path, ["oxlint"])).rejects.toThrow("No regular files belong to this checkout");
+  await expect(runCheckoutTool(directory.path, ["lint"])).rejects.toThrow("No regular files belong to this checkout");
 });
 
 test("entrypoint reports invalid tool arguments with a failing status", async () => {
@@ -148,12 +148,12 @@ test("entrypoint reports invalid tool arguments with a failing status", async ()
     timeout: 10000,
   });
 
-  expect(result).toMatchObject({ exitCode: 1, stdout: "", stderr: "Expected the oxlint or oxfmt checkout tool\n" });
+  expect(result).toMatchObject({ exitCode: 1, stdout: "", stderr: "Expected the lint or fmt checkout tool\n" });
 });
 
 test("entrypoint propagates a Git discovery failure without falling back to directory traversal", async () => {
   await using directory = await mkdtempDisposable(join(TEST_ROOT, "outside-checkout-"));
-  const result = await runTestCommand([process.execPath, resolve("scripts/runCheckoutTool.ts"), "oxlint"], {
+  const result = await runTestCommand([process.execPath, resolve("scripts/runCheckoutTool.ts"), "lint"], {
     cwd: directory.path,
     timeout: 10000,
     env: { GIT_CEILING_DIRECTORIES: TEST_ROOT, LC_ALL: "C", LANG: "C" },

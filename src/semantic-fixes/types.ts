@@ -9,7 +9,7 @@ export type OxlintLabel = {
   span: OxlintSpan;
 };
 
-export type OxlintDiagnostic = {
+export type LintDiagnostic = {
   code: string;
   filename: string;
   labels: readonly OxlintLabel[];
@@ -79,7 +79,7 @@ export type SemanticFixContext = {
 };
 
 export type SemanticFixProvider = {
-  createOperation: (diagnostic: OxlintDiagnostic, context: SemanticFixContext) => SemanticFixOperation | null;
+  createOperation: (diagnostic: LintDiagnostic, context: SemanticFixContext) => SemanticFixOperation | null;
   ruleCode: string;
 };
 
@@ -91,7 +91,7 @@ export type SemanticFixBackend = {
 
 export type ApplySemanticFixesProgressEvent =
   | {
-      kind: "running-oxlint";
+      kind: "running-lint";
       targetDirectoryPath: string;
     }
   | {
@@ -127,8 +127,8 @@ export type ApplySemanticFixesProgressEvent =
 export type ApplySemanticFixesOptions = {
   dryRun?: boolean;
   onProgress?: (event: ApplySemanticFixesProgressEvent) => void;
-  oxlintConfigPath: string;
-  oxlintExecutablePath: string;
+  lintConfigPath: string;
+  bunExecutablePath: string;
   targetDirectoryPath: string;
   tscExecutablePath: string;
 };

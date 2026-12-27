@@ -1,5 +1,5 @@
 import { readTypeScriptModule } from "../readTypeScriptModule.ts";
-import type { OxlintDiagnostic, SymbolRenameOperation, SemanticFixProvider, SemanticFixContext } from "../types.ts";
+import type { LintDiagnostic, SymbolRenameOperation, SemanticFixProvider, SemanticFixContext } from "../types.ts";
 import {
   readDiagnosticSourceFile,
   readNamedDeclarationFromDiagnosticLabel,
@@ -24,7 +24,7 @@ function readNormalizedInterfaceName(interfaceName: string): string | null {
   return normalizedInterfaceName;
 }
 
-function readOperation(diagnostic: OxlintDiagnostic, context: SemanticFixContext): SymbolRenameOperation | null {
+function readOperation(diagnostic: LintDiagnostic, context: SemanticFixContext): SymbolRenameOperation | null {
   const label = diagnostic.labels[0];
   if (!label) {
     return null;

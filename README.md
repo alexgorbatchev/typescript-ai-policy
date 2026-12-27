@@ -1,6 +1,6 @@
 # @alexgorbatchev/typescript-ai-policy
 
-Shared **Oxfmt** and **Oxlint** config for teams that want AI-assisted TypeScript to stay strict, predictable, and
+Shared **`bun fmt`** and **`bun lint`** config for teams that want AI-assisted TypeScript to stay strict, predictable, and
 reviewable.
 
 This package is opinionated on purpose. It does not try to be a flexible style preset. It encodes repository contracts
@@ -19,8 +19,8 @@ If you want a loose collection of optional style rules, this package is the wron
 
 ## What you get
 
-- shared Oxfmt config
-- shared Oxlint config
+- shared `bun fmt` config
+- shared `bun lint` config
 - custom `@alexgorbatchev/*` rules aimed at common LLM failure modes
 - diagnostics written as direct repair instructions
 - the `typescript-ai-policy` CLI with `fix-semantic` and `guidance` commands
@@ -29,8 +29,11 @@ Upstream Oxlint, TypeScript, and Jest rules stay enabled as baseline correctness
 
 ## Install
 
+Requires Bun 1.5.0 or newer, whose built-in `bun lint`, `bun fmt` and `bun check` run the policy. The `oxlint` and
+`oxfmt` packages are not needed.
+
 ```bash
-bun add -d @alexgorbatchev/typescript-ai-policy oxfmt oxlint
+bun add -d @alexgorbatchev/typescript-ai-policy
 ```
 
 If you want to use the `typescript-ai-policy fix-semantic` command, install its optional peer dependencies:
@@ -94,14 +97,18 @@ export default createOxlintConfig({
 });
 ```
 
-When you run Oxlint manually, use Bun to launch the CLI:
+Run the policy with Bun's built-in commands:
 
 ```bash
-bun --bun oxlint .
+bun lint --no-script --deny-warnings
+bun fmt --no-script --check
+bun check --no-script
 ```
 
-Treat `bun --bun oxlint ...` as the canonical invocation form for this package and for consumer repositories using
-these TypeScript config entrypoints.
+`bun fmt --no-script` writes the formatting. Keep `--no-script`: without it, a `package.json` script named `lint`,
+`fmt` or `check` runs instead of the built-in. Both config files keep their names (`oxlint.config.ts` and
+`oxfmt.config.ts`). The config entrypoints export the `OxlintConfig` and `OxfmtConfig` types for configs that need to
+name them.
 
 ## What it enforces
 
@@ -215,7 +222,7 @@ In a consuming repository, use `typescript-ai-policy check` through your package
 execute the shared formatter and linter checks against that repo.
 
 When a consuming harness supports environment injection, configure that harness to run shell commands with `AGENT=1`
-so `typescript-ai-policy check` emits agent-formatted `oxlint` output automatically for agent workflows and more
+so `typescript-ai-policy check` emits agent-formatted `bun lint` output automatically for agent workflows and more
 token-efficient lint output.
 
 ## CLI tooling
@@ -226,10 +233,10 @@ Markdown bullet list with bold rule names or as JSON.
 
 Package-installed usage:
 
-- `bun run typescript-ai-policy -- check` — run the package formatter and linter checks in the consuming repository. When the consuming harness is configured to inject `AGENT=1`, the `oxlint` step uses agent formatting automatically for agent workflows and more token-efficient output.
+- `bun run typescript-ai-policy -- check` — run the package formatter and linter checks in the consuming repository. When the consuming harness is configured to inject `AGENT=1`, the `bun lint` step uses agent formatting automatically for agent workflows and more token-efficient output.
 - `bun run typescript-ai-policy -- guidance` — print the published rule guidance that the package exposes for AI agents as a wrapped Markdown bullet list with bold rule names.
 - `bun run typescript-ai-policy -- guidance --json` — print the same published rule guidance as JSON objects with `ruleName` and resolved `guidance` fields.
-- `bun run typescript-ai-policy -- fix-semantic <target-directory>` — run Oxlint with this package's policy config, collect supported diagnostics, and apply semantic fixes to the target directory.
+- `bun run typescript-ai-policy -- fix-semantic <target-directory>` — run `bun lint` with this package's policy config, collect supported diagnostics, and apply semantic fixes to the target directory.
 - `bun run typescript-ai-policy -- fix-semantic <target-directory> --dry-run` — print the planned semantic-fix scope without mutating files.
 
 The published `guidance` output is package-level repair guidance, not a repository-specific config dump. Agents should

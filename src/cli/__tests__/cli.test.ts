@@ -18,8 +18,8 @@ import type {
 import { runCheck, runTypescriptAiPolicyCli } from "../cli.ts";
 
 const FIXTURE_RUNTIME_PATHS = {
-  oxlintConfigPath: "/runtime/oxlint.config.ts",
-  oxlintExecutablePath: "/runtime/oxlint",
+  lintConfigPath: "/runtime/oxlint.config.ts",
+  bunExecutablePath: "/runtime/bun",
   tscExecutablePath: "/runtime/tsc",
 };
 
@@ -37,8 +37,8 @@ type TypescriptAiPolicyCliDependencies = {
   applySemanticFixes: (options: ApplySemanticFixesOptions) => Promise<ApplySemanticFixesResult>;
   readPublishedRuleGuidanceOutput: (options?: { json?: boolean }) => string;
   readSemanticFixRuntimePaths: () => {
-    oxlintConfigPath: string;
-    oxlintExecutablePath: string;
+    lintConfigPath: string;
+    bunExecutablePath: string;
     tscExecutablePath: string;
   };
   runCheck: () => Promise<void>;
@@ -146,7 +146,7 @@ it("runs the fix-semantic subcommand through the package CLI", async () => {
     },
     progressEvents: [
       {
-        kind: "running-oxlint",
+        kind: "running-lint",
         targetDirectoryPath,
       },
       {
@@ -192,15 +192,15 @@ it("runs the fix-semantic subcommand through the package CLI", async () => {
       {
         dryRun: false,
         onProgress: harness.applyCalls[0]?.onProgress,
-        oxlintConfigPath: FIXTURE_RUNTIME_PATHS.oxlintConfigPath,
-        oxlintExecutablePath: FIXTURE_RUNTIME_PATHS.oxlintExecutablePath,
+        lintConfigPath: FIXTURE_RUNTIME_PATHS.lintConfigPath,
+        bunExecutablePath: FIXTURE_RUNTIME_PATHS.bunExecutablePath,
         targetDirectoryPath,
         tscExecutablePath: FIXTURE_RUNTIME_PATHS.tscExecutablePath,
       },
     ]);
     expect(harness.stdout.join("")).toBe(
       readExpectedCliOutput(`
-      running oxlint...
+      running bun lint...
       semantic-fix diagnostics: 1
       planning semantic fixes: 1 candidate operation(s)
       planning semantic fix 1/1: Rename UserProfile to IUserProfile
@@ -237,7 +237,7 @@ it("passes the dry-run flag through the fix-semantic subcommand", async () => {
     },
     progressEvents: [
       {
-        kind: "running-oxlint",
+        kind: "running-lint",
         targetDirectoryPath,
       },
       {
@@ -283,15 +283,15 @@ it("passes the dry-run flag through the fix-semantic subcommand", async () => {
       {
         dryRun: true,
         onProgress: harness.applyCalls[0]?.onProgress,
-        oxlintConfigPath: FIXTURE_RUNTIME_PATHS.oxlintConfigPath,
-        oxlintExecutablePath: FIXTURE_RUNTIME_PATHS.oxlintExecutablePath,
+        lintConfigPath: FIXTURE_RUNTIME_PATHS.lintConfigPath,
+        bunExecutablePath: FIXTURE_RUNTIME_PATHS.bunExecutablePath,
         targetDirectoryPath,
         tscExecutablePath: FIXTURE_RUNTIME_PATHS.tscExecutablePath,
       },
     ]);
     expect(harness.stdout.join("")).toBe(
       readExpectedCliOutput(`
-      running oxlint...
+      running bun lint...
       semantic-fix diagnostics: 2
       planning semantic fixes: 1 candidate operation(s)
       planning semantic fix 1/1: Move useAccount.test.ts to __tests__/useAccount.test.ts
@@ -427,12 +427,12 @@ it("runs formatter then linter checks by default", async () => {
   });
 
   expect(commands).toEqual([
-    ["bun", "--bun", "oxfmt", "--check", "."],
-    ["bun", "--bun", "oxlint", "."],
+    ["bun", "fmt", "--no-script", "--flavor=oxfmt", "--check", "."],
+    ["bun", "lint", "--no-script", "--flavor=oxlint", "."],
   ]);
 });
 
-it("runs oxlint with agent format when AGENT=1", async () => {
+it("runs the linter with agent format when AGENT=1", async () => {
   const commands: Array<readonly string[]> = [];
 
   await runCheck({
@@ -445,8 +445,8 @@ it("runs oxlint with agent format when AGENT=1", async () => {
   });
 
   expect(commands).toEqual([
-    ["bun", "--bun", "oxfmt", "--check", "."],
-    ["bun", "--bun", "oxlint", "--format", "agent", "."],
+    ["bun", "fmt", "--no-script", "--flavor=oxfmt", "--check", "."],
+    ["bun", "lint", "--no-script", "--flavor=oxlint", "--format", "agent", "."],
   ]);
 });
 
@@ -464,5 +464,5 @@ it("stops after the formatter when the formatter fails", async () => {
     }),
   ).rejects.toThrow("formatter failed");
 
-  expect(commands).toEqual([["bun", "--bun", "oxfmt", "--check", "."]]);
+  expect(commands).toEqual([["bun", "fmt", "--no-script", "--flavor=oxfmt", "--check", "."]]);
 });

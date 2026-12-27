@@ -3,10 +3,12 @@ import { readCheckoutFiles } from "./readCheckoutFiles.ts";
 
 export async function runCheckoutTool(root: string, args: readonly string[]): Promise<number> {
   const [tool, ...options] = args;
-  if (tool !== "oxlint" && tool !== "oxfmt") throw new Error("Expected the oxlint or oxfmt checkout tool");
+  if (tool !== "lint" && tool !== "fmt") throw new Error("Expected the lint or fmt checkout tool");
   const files = await readCheckoutFiles(root);
   if (files.length === 0) throw new Error("No regular files belong to this checkout");
-  const result = await execa(process.execPath, ["run", "--bun", tool, ...options, "--", ...files], {
+  // The checkout holds files that have no formatter, such as LICENSE and the justfile.
+  const fileHandling = tool === "fmt" ? ["--ignore-unknown", "--no-error-on-unmatched-pattern"] : [];
+  const result = await execa(process.execPath, [tool, "--no-script", ...fileHandling, ...options, "--", ...files], {
     cwd: root,
     stdio: "inherit",
     killDescendants: true,

@@ -37,8 +37,8 @@ type TypescriptAiPolicyCliDependencies = {
   applySemanticFixes: (options: ApplySemanticFixesOptions) => Promise<ApplySemanticFixesResult>;
   readPublishedRuleGuidanceOutput: typeof readPublishedRuleGuidanceOutput;
   readSemanticFixRuntimePaths: () => {
-    oxlintConfigPath: string;
-    oxlintExecutablePath: string;
+    lintConfigPath: string;
+    bunExecutablePath: string;
     tscExecutablePath: string;
   };
   runCheck: () => Promise<void>;
@@ -79,16 +79,17 @@ const defaultDependencies: TypescriptAiPolicyCliDependencies = {
   },
 };
 
-function readOxfmtCheckCommand(): readonly string[] {
-  return ["bun", "--bun", "oxfmt", "--check", "."];
+// `--flavor` keeps the oxfmt and oxlint defaults in a repository that has no config file.
+function readFormatCheckCommand(): readonly string[] {
+  return ["bun", "fmt", "--no-script", "--flavor=oxfmt", "--check", "."];
 }
 
-function readOxlintCheckCommand(env: EnvironmentVariables): readonly string[] {
+function readLintCheckCommand(env: EnvironmentVariables): readonly string[] {
   if (env.AGENT === "1") {
-    return ["bun", "--bun", "oxlint", "--format", "agent", "."];
+    return ["bun", "lint", "--no-script", "--flavor=oxlint", "--format", "agent", "."];
   }
 
-  return ["bun", "--bun", "oxlint", "."];
+  return ["bun", "lint", "--no-script", "--flavor=oxlint", "."];
 }
 
 function writeStdoutLine(dependencies: TypescriptAiPolicyCliDependencies, text: string): void {
@@ -107,8 +108,8 @@ function formatSkippedDiagnostic(targetDirectoryPath: string, skippedDiagnostic:
 
 function formatProgressEvent(event: ApplySemanticFixesProgressEvent): string {
   switch (event.kind) {
-    case "running-oxlint": {
-      return "running oxlint...";
+    case "running-lint": {
+      return "running bun lint...";
     }
     case "collected-diagnostics": {
       return `semantic-fix diagnostics: ${String(event.diagnosticCount)}`;
@@ -182,8 +183,8 @@ function createTypescriptAiPolicyCli(dependencies: TypescriptAiPolicyCliDependen
         onProgress(event) {
           writeStdoutLine(dependencies, formatProgressEvent(event));
         },
-        oxlintConfigPath: runtimePaths.oxlintConfigPath,
-        oxlintExecutablePath: runtimePaths.oxlintExecutablePath,
+        lintConfigPath: runtimePaths.lintConfigPath,
+        bunExecutablePath: runtimePaths.bunExecutablePath,
         targetDirectoryPath: arguments_.targetDirectoryPath,
         tscExecutablePath: runtimePaths.tscExecutablePath,
       });
@@ -226,8 +227,8 @@ function createTypescriptAiPolicyCli(dependencies: TypescriptAiPolicyCliDependen
 }
 
 export async function runCheck(dependencies: RunCheckDependencies = DEFAULT_RUN_CHECK_DEPENDENCIES): Promise<void> {
-  await dependencies.runCommand(readOxfmtCheckCommand());
-  await dependencies.runCommand(readOxlintCheckCommand(dependencies.env));
+  await dependencies.runCommand(readFormatCheckCommand());
+  await dependencies.runCommand(readLintCheckCommand(dependencies.env));
 }
 
 export async function runTypescriptAiPolicyCli(

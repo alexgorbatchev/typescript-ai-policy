@@ -1,6 +1,6 @@
 # typescript-ai-policy
 
-Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing codified policies for LLM-generated TypeScript.
+Shared `bun fmt` and `bun lint` configurations plus a local Oxlint-compatible JS plugin enforcing codified policies for LLM-generated TypeScript.
 
 ## Shared commands
 
@@ -27,7 +27,7 @@ Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing cod
 - Explicit types over anonymous inline shapes: Prefer inference first; ban use-site inline structural type annotations; require named declarations for explicit contracts; require owned placement for shared types.
 - Steering diagnostics: Rule messages must read as direct repair instructions for an LLM agent (what is wrong, repository contract violated, required shape, target file/directory location).
 - Whole-policy compatibility: Evaluate enabled policy surface as one coupled system. Report any mutually incompatible rule interactions immediately to the user.
-- Sibling registry sync: Resolve `ai-registry` beside this repository's primary checkout, including when working in a linked worktree. Keep its `skills/agent/programming/references/typescript/` files (`storybook.md`, `react-development.md`, `react-testing.md`, `conventions.md`, `testing.md`) synchronized whenever published guidance or contracts change.
+- Sibling registry sync: Resolve `ai-registry` beside this repository's primary checkout, including when working in a linked worktree. Keep its `skills/agent/programming/references/typescript/` files (`storybook.md`, `react-development.md`, `conventions.md`, `testing.md`) synchronized whenever published guidance or contracts change.
 
 ## React Hook dependencies
 
@@ -35,8 +35,10 @@ Shared Oxfmt and Oxlint configurations plus local Oxlint JS plugin enforcing cod
 
 ## Tool compatibility
 
-- Keep Oxfmt and Oxlint consumer compatibility in peer dependencies; test dependency upgrades with the shared configs and integration suite before widening supported ranges.
-- Run `fmt`, `fmt-check`, `lint`, and `fix` from the Git checkout root. These recipes pass tracked and nonignored untracked regular files explicitly to Oxfmt and Oxlint, preserving owned nested configurations without traversing other checkouts. Deleted files and nested Git directories are excluded; symbolic links in a file's relative path fail the check before either tool runs. Validate the file inventory before formatting the justfile as well.
+- `bun lint`, `bun fmt` and `bun check` run the policy. Do not add the `oxlint` or `oxfmt` packages as dependencies or import from them; the config types live in `src/oxlint/types.ts` and `src/oxfmt/types.ts`. Test Bun upgrades with the shared configs and integration suite.
+- Invoke the built-ins with `--no-script`. Pass `--flavor=oxlint` or `--flavor=oxfmt` where the target may have no config file, and give a config passed by path a recognized config file name (`oxlint.config.ts`).
+- Never publish a file named `oxlint.config.ts` or `oxfmt.config.ts` in the package: `bun lint` applies it to the package directory inside a consumer's `node_modules`.
+- Run `fmt`, `fmt-check`, `lint`, and `fix` from the Git checkout root. These recipes pass tracked and nonignored untracked regular files explicitly to `bun fmt` and `bun lint`, preserving owned nested configurations without traversing other checkouts. Deleted files and nested Git directories are excluded; symbolic links in a file's relative path fail the check before either tool runs. Validate the file inventory before formatting the justfile as well.
 - Use `just test` for test execution. Its supervisor owns `POLICY_TEST_ROOT`, temporary files, tool caches, and descendant processes through success, failure, timeout, and cancellation. Fixture helpers use that root and dispose individual repositories when their synchronous operation finishes. Do not place test artifacts outside the assigned root or inherit caller cache paths in spawned tooling.
 - `just check` requires at least 90% weighted line and function coverage across runtime source under `src/`, excluding `__tests__/`, `src/oxlint/test-support/` and declaration files. Type-only modules are identified by compiler emission, not filenames. Missing runtime modules fail the gate; Bun's displayed file average is not the package metric. Scripts are excluded from production coverage.
 - `unused.config.ts` maps actual package exports through the shared build entries. Fix genuine findings; do not add name exemptions or pretend private source is public API.

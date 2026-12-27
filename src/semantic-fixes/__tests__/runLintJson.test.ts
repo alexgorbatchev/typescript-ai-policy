@@ -2,7 +2,7 @@ import { expect, it } from "bun:test";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
-import { runOxlintJson } from "../runOxlintJson.ts";
+import { runLintJson } from "../runLintJson.ts";
 
 type FakeDiagnostic = {
   code: string;
@@ -19,9 +19,9 @@ type FakeDiagnostic = {
   severity: string;
 };
 
-async function createFakeOxlintExecutable(diagnostics: readonly FakeDiagnostic[]): Promise<string> {
-  const tempDirectoryPath = await mkdtemp(join(tmpdir(), "run-oxlint-json-test-"));
-  const executablePath = join(tempDirectoryPath, "fake-oxlint.sh");
+async function createFakeLintExecutable(diagnostics: readonly FakeDiagnostic[]): Promise<string> {
+  const tempDirectoryPath = await mkdtemp(join(tmpdir(), "run-lint-json-test-"));
+  const executablePath = join(tempDirectoryPath, "fake-lint.sh");
   const reportPath = join(tempDirectoryPath, "report.json");
 
   await writeFile(
@@ -44,9 +44,9 @@ exit 1
   return executablePath;
 }
 
-async function createCustomFakeOxlintExecutable(script: string): Promise<string> {
-  const tempDirectoryPath = await mkdtemp(join(tmpdir(), "run-oxlint-json-test-"));
-  const executablePath = join(tempDirectoryPath, "fake-oxlint.sh");
+async function createCustomFakeLintExecutable(script: string): Promise<string> {
+  const tempDirectoryPath = await mkdtemp(join(tmpdir(), "run-lint-json-test-"));
+  const executablePath = join(tempDirectoryPath, "fake-lint.sh");
 
   await writeFile(executablePath, script, "utf8");
   await chmod(executablePath, 0o755);
@@ -73,14 +73,14 @@ function readFakeDiagnostic(index: number): FakeDiagnostic {
   };
 }
 
-it("reads large Oxlint JSON output without spawnSync maxBuffer failures", async () => {
+it("reads large lint JSON output without spawnSync maxBuffer failures", async () => {
   const diagnostics = Array.from({ length: 3000 }, (_, index) => readFakeDiagnostic(index));
-  const executablePath = await createFakeOxlintExecutable(diagnostics);
+  const executablePath = await createFakeLintExecutable(diagnostics);
 
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused-config",
-      oxlintExecutablePath: executablePath,
+    const result = await runLintJson({
+      lintConfigPath: "unused-config",
+      bunExecutablePath: executablePath,
       targetDirectoryPath: dirname(executablePath),
     });
 
@@ -107,11 +107,11 @@ it("reads large Oxlint JSON output without spawnSync maxBuffer failures", async 
 });
 
 it("returns empty array for empty stdout", async () => {
-  const executablePath = await createCustomFakeOxlintExecutable(`#!/bin/sh\nexit 0\n`);
+  const executablePath = await createCustomFakeLintExecutable(`#!/bin/sh\nexit 0\n`);
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused",
-      oxlintExecutablePath: executablePath,
+    const result = await runLintJson({
+      lintConfigPath: "unused",
+      bunExecutablePath: executablePath,
       targetDirectoryPath: dirname(executablePath),
     });
     expect(result).toEqual([]);
@@ -121,11 +121,11 @@ it("returns empty array for empty stdout", async () => {
 });
 
 it("returns empty array for invalid JSON", async () => {
-  const executablePath = await createCustomFakeOxlintExecutable(`#!/bin/sh\necho "not json"\nexit 0\n`);
+  const executablePath = await createCustomFakeLintExecutable(`#!/bin/sh\necho "not json"\nexit 0\n`);
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused",
-      oxlintExecutablePath: executablePath,
+    const result = await runLintJson({
+      lintConfigPath: "unused",
+      bunExecutablePath: executablePath,
       targetDirectoryPath: dirname(executablePath),
     });
     expect(result).toEqual([]);
@@ -134,23 +134,19 @@ it("returns empty array for invalid JSON", async () => {
   }
 });
 
-it("parses line-delimited JSON output", async () => {
-  const diagnostic = readFakeDiagnostic(1);
-  const executablePath = await createCustomFakeOxlintExecutable(`#!/bin/sh
-echo '{"message": "foo"}'
-echo '${JSON.stringify(diagnostic)}'
-echo '{"diagnostics": [${JSON.stringify(diagnostic)}]}'
+it("reports a linter that fails without a JSON report", async () => {
+  const executablePath = await createCustomFakeLintExecutable(`#!/bin/sh
+echo "unsupported rule" >&2
 exit 1
 `);
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused",
-      oxlintExecutablePath: executablePath,
-      targetDirectoryPath: dirname(executablePath),
-    });
-    expect(result.length).toBe(2);
-    expect(result[0]?.filename).toBe("file-1.ts");
-    expect(result[1]?.filename).toBe("file-1.ts");
+    await expect(
+      runLintJson({
+        lintConfigPath: "unused",
+        bunExecutablePath: executablePath,
+        targetDirectoryPath: dirname(executablePath),
+      }),
+    ).rejects.toThrow("bun lint failed without a JSON report (exit code 1, signal null): unsupported rule");
   } finally {
     await rm(dirname(executablePath), { force: true, recursive: true });
   }
@@ -158,14 +154,14 @@ exit 1
 
 it("handles exit code 2 without throwing", async () => {
   const diagnostic = readFakeDiagnostic(1);
-  const executablePath = await createCustomFakeOxlintExecutable(`#!/bin/sh
+  const executablePath = await createCustomFakeLintExecutable(`#!/bin/sh
 echo '{"diagnostics": [${JSON.stringify(diagnostic)}]}'
 exit 2
 `);
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused",
-      oxlintExecutablePath: executablePath,
+    const result = await runLintJson({
+      lintConfigPath: "unused",
+      bunExecutablePath: executablePath,
       targetDirectoryPath: dirname(executablePath),
     });
     expect(result.length).toBe(1);
@@ -175,14 +171,14 @@ exit 2
 });
 
 it("filters out invalid diagnostic objects", async () => {
-  const executablePath = await createCustomFakeOxlintExecutable(`#!/bin/sh
+  const executablePath = await createCustomFakeLintExecutable(`#!/bin/sh
 echo '{"diagnostics": [{"message": "foo"}, null, "string", {"code": "1", "filename": "1", "labels": [], "message": "m", "severity": "error"}]}'
 exit 0
 `);
   try {
-    const result = await runOxlintJson({
-      oxlintConfigPath: "unused",
-      oxlintExecutablePath: executablePath,
+    const result = await runLintJson({
+      lintConfigPath: "unused",
+      bunExecutablePath: executablePath,
       targetDirectoryPath: dirname(executablePath),
     });
     expect(result.length).toBe(1);
