@@ -37,8 +37,6 @@
   },
   "peerDependencies": {
     "@typescript/native": "^7.0.2",
-    "oxfmt": ">=0.49.0 <1.0.0",
-    "oxlint": "^1.64.0",
     "typescript": ">=6.0.2"
   },
   "peerDependenciesMeta": {
@@ -55,8 +53,6 @@
     "@typescript-eslint/rule-tester": "^8.77.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "execa": "10.2.1",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
     "ts-unused": "github:alexgorbatchev/ts-unused#a1a920fc1ba8cdc77656dc187b84445ca8e392fb",
     "tsdown": "0.23.12",
     "typescript": "^6.0.3"

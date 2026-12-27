@@ -1,4 +1,4 @@
-import { OxlintConfig } from "oxlint";
+import { OxlintConfig, OxlintJsPluginAlias, OxlintOptions, OxlintOverride, OxlintRule, OxlintRuleSeverity, OxlintRules } from "./types.js";
 export declare const FilenameStyle: {
   readonly PascalCase: 0;
   readonly DashCase: 1;
@@ -11,4 +11,4 @@ export type CreateOxlintConfigOptions = {
 export type CreateOxlintConfigInput = OxlintConfig & CreateOxlintConfigOptions;
 declare function createOxlintConfig(callback: OxlintConfigCallback): OxlintConfig;
 declare function createOxlintConfig(input?: CreateOxlintConfigInput): OxlintConfig;
-export { createOxlintConfig as default };
+export { type OxlintConfig, type OxlintJsPluginAlias, type OxlintOptions, type OxlintOverride, type OxlintRule, type OxlintRuleSeverity, type OxlintRules, createOxlintConfig as default };

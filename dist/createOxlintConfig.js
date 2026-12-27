@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "oxlint";
 import { mergeConfig } from "./mergeConfig.js";
 import { printPackageUsageNoticeOnce } from "./packageUsageNotice.js";
 import { COMPONENT_OWNERSHIP_DIRECTORY_GLOBS, DEFAULT_FILENAME_STYLE, isFilenameStyle, readFilenameStyleLabel, readFilenameStyleLabels, readHookOwnershipFileGlobs } from "./filenameStyle.js";
@@ -38,7 +37,7 @@ function readConfiguredFilenameStyle(filenameStyle) {
 function readUserConfigFromCallback(callback) {
 	const userConfig = callback();
 	if (!isRecord(userConfig)) throw new Error("createOxlintConfig callback must return a config object.");
-	return defineConfig(userConfig);
+	return userConfig;
 }
 function readJsPluginSpecifier() {
 	const pluginRelativePath = import.meta.url.endsWith("/createOxlintConfig.ts") ? "./plugin.ts" : "./oxlint-plugin.js";
@@ -46,7 +45,7 @@ function readJsPluginSpecifier() {
 }
 function readDefaultOxlintConfig(filenameStyle) {
 	const filenameStyleLabel = readFilenameStyleLabel(filenameStyle);
-	return defineConfig({
+	return {
 		ignorePatterns: [
 			".tmp",
 			"**/.tmp",
@@ -266,12 +265,12 @@ function readDefaultOxlintConfig(filenameStyle) {
 				}
 			}
 		]
-	});
+	};
 }
 function readResolvedCreateOxlintConfigInput(input) {
 	if (!input) return {
 		filenameStyle: DEFAULT_FILENAME_STYLE,
-		userConfig: defineConfig({})
+		userConfig: {}
 	};
 	if (typeof input === "function") return {
 		filenameStyle: DEFAULT_FILENAME_STYLE,
@@ -281,7 +280,7 @@ function readResolvedCreateOxlintConfigInput(input) {
 	const { filenameStyle, ...userConfig } = input;
 	return {
 		filenameStyle: readConfiguredFilenameStyle(filenameStyle),
-		userConfig: defineConfig(userConfig)
+		userConfig
 	};
 }
 function createOxlintConfig(input) {
@@ -289,6 +288,6 @@ function createOxlintConfig(input) {
 	const { filenameStyle, userConfig } = readResolvedCreateOxlintConfigInput(input);
 	const defaultOxlintConfig = readDefaultOxlintConfig(filenameStyle);
 	assertNoRuleCollisions(userConfig, defaultOxlintConfig);
-	return defineConfig(mergeConfig(userConfig, defaultOxlintConfig));
+	return mergeConfig(userConfig, defaultOxlintConfig);
 }
 export { createOxlintConfig };

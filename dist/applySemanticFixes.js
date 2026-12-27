@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 // src/semantic-fixes/readTypeScriptModule.ts
 const require = createRequire(import.meta.url);
@@ -780,11 +780,11 @@ function createTestFileLocationConventionSemanticFixProvider() {
 		ruleCode: "@alexgorbatchev/test-file-location-convention"
 	};
 }
-// src/semantic-fixes/runOxlintJson.ts
+// src/semantic-fixes/runLintJson.ts
 function isRecord(value) {
 	return typeof value === "object" && value !== null;
 }
-function isOxlintDiagnostic(value) {
+function isLintDiagnostic(value) {
 	if (!isRecord(value)) return false;
 	return typeof value.code === "string" && typeof value.filename === "string" && Array.isArray(value.labels) && typeof value.message === "string" && typeof value.severity === "string";
 }
@@ -796,19 +796,24 @@ function readNormalizedRuleCode(ruleCode) {
 }
 function readDiagnostics(report) {
 	if (!isRecord(report) || !Array.isArray(report.diagnostics)) return [];
-	return report.diagnostics.filter(isOxlintDiagnostic).map((diagnostic) => ({
+	return report.diagnostics.filter(isLintDiagnostic).map((diagnostic) => ({
 		...diagnostic,
 		code: readNormalizedRuleCode(diagnostic.code)
 	}));
 }
-async function runOxlintProcess(options) {
-	const tempDirectoryPath = await mkdtemp(join(tmpdir(), "semantic-fixes-oxlint-"));
-	const stdoutPath = join(tempDirectoryPath, "oxlint-report.json");
+async function runLintProcess(options) {
+	const tempDirectoryPath = await mkdtemp(join(tmpdir(), "semantic-fixes-lint-"));
+	const stdoutPath = join(tempDirectoryPath, "lint-report.json");
+	const configPath = join(tempDirectoryPath, "oxlint.config.ts");
+	await writeFile(configPath, `export { default } from ${JSON.stringify(options.lintConfigPath)};\n`, "utf8");
 	const stdoutFileDescriptor = openSync(stdoutPath, "w");
 	try {
-		const childProcess = spawn(options.oxlintExecutablePath, [
+		const childProcess = spawn(options.bunExecutablePath, [
+			"lint",
+			"--no-script",
+			"--no-error-on-unmatched-pattern",
 			"--config",
-			options.oxlintConfigPath,
+			configPath,
 			"--disable-nested-config",
 			"--format",
 			"json",
@@ -830,29 +835,11 @@ async function runOxlintProcess(options) {
 				signal
 			}));
 		});
-		const rawStdout = await readFile(stdoutPath, "utf8");
-		let diagnostics = [];
-		try {
-			const parsed = JSON.parse(rawStdout);
-			if (parsed.diagnostics) diagnostics = parsed.diagnostics;
-		} catch {
-			const lines = rawStdout.split("\n");
-			for (let line of lines) {
-				line = line.trim();
-				if (!line || line === "{" || line === "}") continue;
-				if (line.endsWith(",")) line = line.slice(0, -1);
-				try {
-					const parsed = JSON.parse(line);
-					if (parsed.diagnostics) diagnostics.push(...parsed.diagnostics);
-					else if (parsed.message) diagnostics.push(parsed);
-				} catch {}
-			}
-		}
 		return {
 			exitCode: processCompletion.exitCode,
 			signal: processCompletion.signal,
 			stderr: stderrChunks.join("").trim(),
-			stdout: JSON.stringify({ diagnostics })
+			stdout: await readFile(stdoutPath, "utf8")
 		};
 	} finally {
 		await rm(tempDirectoryPath, {
@@ -861,9 +848,16 @@ async function runOxlintProcess(options) {
 		});
 	}
 }
-async function runOxlintJson(options) {
-	const runResult = await runOxlintProcess(options);
-	return readDiagnostics(JSON.parse(runResult.stdout));
+function readReport(runResult) {
+	try {
+		return JSON.parse(runResult.stdout);
+	} catch {
+		if (runResult.exitCode === 0) return null;
+		throw new Error(`bun lint failed without a JSON report (exit code ${String(runResult.exitCode)}, signal ${String(runResult.signal)}): ${runResult.stderr || runResult.stdout.trim()}`);
+	}
+}
+async function runLintJson(options) {
+	return readDiagnostics(readReport(await runLintProcess(options)));
 }
 // src/semantic-fixes/applySemanticFixes.ts
 function readAbsoluteDiagnosticFilePath(targetDirectoryPath, diagnostic) {
@@ -927,12 +921,12 @@ async function applySemanticFixes(options) {
 	const semanticFixBackend = createTscLspSemanticFixBackend({ tscExecutablePath: options.tscExecutablePath });
 	try {
 		reportProgress({
-			kind: "running-oxlint",
+			kind: "running-lint",
 			targetDirectoryPath: options.targetDirectoryPath
 		});
-		const diagnostics = await runOxlintJson({
-			oxlintConfigPath: options.oxlintConfigPath,
-			oxlintExecutablePath: options.oxlintExecutablePath,
+		const diagnostics = await runLintJson({
+			lintConfigPath: options.lintConfigPath,
+			bunExecutablePath: options.bunExecutablePath,
 			targetDirectoryPath: options.targetDirectoryPath
 		});
 		reportProgress({

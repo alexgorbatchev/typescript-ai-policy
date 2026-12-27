@@ -77,7 +77,6 @@ function readInstalledPackageRootPath(packageName, resolutionFailureMessage) {
 	}
 }
 function readSemanticFixRuntimePaths() {
-	const oxlintPackageRootPath = readInstalledPackageRootPath("oxlint", "Missing peer dependency \"oxlint\". Install oxlint in the consuming project so the semantic-fix CLI can run repository policy checks.");
 	let tscPackageRootPath;
 	try {
 		tscPackageRootPath = readInstalledPackageRootPath("@typescript/native", "");
@@ -85,8 +84,8 @@ function readSemanticFixRuntimePaths() {
 		tscPackageRootPath = readInstalledPackageRootPath("typescript", "Missing peer dependency \"typescript\" or \"@typescript/native\". Install typescript 7+ (or use the @typescript/native alias) in the consuming project to use the semantic-fix CLI.");
 	}
 	return {
-		oxlintConfigPath: fileURLToPath(new URL(import.meta.url.endsWith("/readSemanticFixRuntimePaths.ts") ? "../oxlint/oxlint.config.ts" : "../semantic-fix-config.js", import.meta.url)),
-		oxlintExecutablePath: resolve(oxlintPackageRootPath, "bin/oxlint"),
+		lintConfigPath: fileURLToPath(new URL(import.meta.url.endsWith("/readSemanticFixRuntimePaths.ts") ? "../oxlint/oxlint.config.ts" : "../semantic-fix-config.js", import.meta.url)),
+		bunExecutablePath: process.execPath,
 		tscExecutablePath: resolve(tscPackageRootPath, "bin/tsc")
 	};
 }
@@ -118,28 +117,31 @@ const defaultDependencies = {
 		process.stdout.write(text);
 	}
 };
-function readOxfmtCheckCommand() {
+function readFormatCheckCommand() {
 	return [
 		"bun",
-		"--bun",
-		"oxfmt",
+		"fmt",
+		"--no-script",
+		"--flavor=oxfmt",
 		"--check",
 		"."
 	];
 }
-function readOxlintCheckCommand(env) {
+function readLintCheckCommand(env) {
 	if (env.AGENT === "1") return [
 		"bun",
-		"--bun",
-		"oxlint",
+		"lint",
+		"--no-script",
+		"--flavor=oxlint",
 		"--format",
 		"agent",
 		"."
 	];
 	return [
 		"bun",
-		"--bun",
-		"oxlint",
+		"lint",
+		"--no-script",
+		"--flavor=oxlint",
 		"."
 	];
 }
@@ -156,7 +158,7 @@ function formatSkippedDiagnostic(targetDirectoryPath, skippedDiagnostic) {
 }
 function formatProgressEvent(event) {
 	switch (event.kind) {
-		case "running-oxlint": return "running oxlint...";
+		case "running-lint": return "running bun lint...";
 		case "collected-diagnostics": return `semantic-fix diagnostics: ${String(event.diagnosticCount)}`;
 		case "planning-start": return `planning semantic fixes: ${String(event.operationCount)} candidate operation(s)`;
 		case "planning-operation": return `planning semantic fix ${String(event.operationIndex)}/${String(event.operationCount)}: ${event.description}`;
@@ -201,8 +203,8 @@ function createTypescriptAiPolicyCli(dependencies) {
 			onProgress(event) {
 				writeStdoutLine(dependencies, formatProgressEvent(event));
 			},
-			oxlintConfigPath: runtimePaths.oxlintConfigPath,
-			oxlintExecutablePath: runtimePaths.oxlintExecutablePath,
+			lintConfigPath: runtimePaths.lintConfigPath,
+			bunExecutablePath: runtimePaths.bunExecutablePath,
 			targetDirectoryPath: arguments_.targetDirectoryPath,
 			tscExecutablePath: runtimePaths.tscExecutablePath
 		});
@@ -229,8 +231,8 @@ function createTypescriptAiPolicyCli(dependencies) {
 	return program.addCommand(guidanceCommand);
 }
 async function runCheck(dependencies = DEFAULT_RUN_CHECK_DEPENDENCIES) {
-	await dependencies.runCommand(readOxfmtCheckCommand());
-	await dependencies.runCommand(readOxlintCheckCommand(dependencies.env));
+	await dependencies.runCommand(readFormatCheckCommand());
+	await dependencies.runCommand(readLintCheckCommand(dependencies.env));
 }
 async function runTypescriptAiPolicyCli(argv, dependencies = defaultDependencies) {
 	printPackageUsageNoticeOnce(dependencies.writeStderr);

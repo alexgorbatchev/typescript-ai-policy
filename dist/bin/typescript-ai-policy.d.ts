@@ -3,7 +3,7 @@ type PublishedRuleGuidanceOutputOptions = {
 };
 declare function readPublishedRuleGuidanceOutput(options?: PublishedRuleGuidanceOutputOptions): string;
 type ApplySemanticFixesProgressEvent = {
-  kind: "running-oxlint";
+  kind: "running-lint";
   targetDirectoryPath: string;
 } | {
   diagnosticCount: number;
@@ -33,8 +33,8 @@ type ApplySemanticFixesProgressEvent = {
 type ApplySemanticFixesOptions = {
   dryRun?: boolean;
   onProgress?: (event: ApplySemanticFixesProgressEvent) => void;
-  oxlintConfigPath: string;
-  oxlintExecutablePath: string;
+  lintConfigPath: string;
+  bunExecutablePath: string;
   targetDirectoryPath: string;
   tscExecutablePath: string;
 };
@@ -60,8 +60,8 @@ type TypescriptAiPolicyCliDependencies = {
   applySemanticFixes: (options: ApplySemanticFixesOptions) => Promise<ApplySemanticFixesResult>;
   readPublishedRuleGuidanceOutput: typeof readPublishedRuleGuidanceOutput;
   readSemanticFixRuntimePaths: () => {
-    oxlintConfigPath: string;
-    oxlintExecutablePath: string;
+    lintConfigPath: string;
+    bunExecutablePath: string;
     tscExecutablePath: string;
   };
   runCheck: () => Promise<void>;
