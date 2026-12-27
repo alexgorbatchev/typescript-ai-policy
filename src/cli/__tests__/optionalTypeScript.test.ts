@@ -34,7 +34,8 @@ beforeAll(async () => {
     await symlink(join(repositoryPath, "node_modules", dependency), join(consumerPath, "node_modules", dependency));
   }
   cliPath = join(policyPath, "dist/bin/typescript-ai-policy.js");
-});
+  // The hook builds the whole package, which outlasts the default five-second limit on a loaded machine.
+}, 60000);
 
 afterAll(async () => {
   await rm(consumerPath, { recursive: true, force: true });

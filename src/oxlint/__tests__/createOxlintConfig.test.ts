@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import { beforeEach, describe, expect, it } from "bun:test";
-import type { ExternalPluginEntry } from "oxlint";
-import createOxlintConfig, { FilenameStyle } from "../createOxlintConfig.ts";
+import createOxlintConfig, { FilenameStyle, type OxlintConfig } from "../createOxlintConfig.ts";
 import {
   readPackageUsageNotice,
   resetPackageUsageNoticeForTests,
@@ -25,7 +24,9 @@ function readValidUserConfigCallback() {
   return readValidUserConfig();
 }
 
-function assertIsExplicitJsPlugin(value: ExternalPluginEntry | undefined): asserts value is ExplicitJsPlugin {
+function assertIsExplicitJsPlugin(
+  value: NonNullable<OxlintConfig["jsPlugins"]>[number] | undefined,
+): asserts value is ExplicitJsPlugin {
   assert(value && typeof value !== "string", "Expected an explicit JS plugin specifier object.");
 }
 
